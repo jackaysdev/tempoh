@@ -40,6 +40,7 @@ export default function DanceForm({ mode, dance, dancers, choreographers, onClos
     notes: dance?.notes ?? [],
     songTitle: dance?.songTitle ?? "",
     costume: dance?.costume ?? [],
+    dropboxUrl: dance?.dropboxUrl ?? null,
     contract: dance?.contract ?? null,
     contractDate: dance?.contractDate ?? null,
     payment: dance?.payment ?? null,
@@ -139,7 +140,6 @@ export default function DanceForm({ mode, dance, dancers, choreographers, onClos
             className="input"
             value={form.name}
             onChange={(e) => set("name", e.target.value)}
-            placeholder="Midnight Bloom"
             autoFocus
           />
         </div>
@@ -348,7 +348,6 @@ export default function DanceForm({ mode, dance, dancers, choreographers, onClos
                 min="0"
                 step="1"
                 inputMode="decimal"
-                placeholder="$0"
                 value={form.amountPaid ?? ""}
                 onChange={(e) => set("amountPaid", e.target.value === "" ? null : Number(e.target.value))}
               />
@@ -382,7 +381,6 @@ export default function DanceForm({ mode, dance, dancers, choreographers, onClos
             className="input"
             value={form.songTitle}
             onChange={(e) => set("songTitle", e.target.value)}
-            placeholder="Song name and artist"
           />
         </div>
         <div className="field">
@@ -395,6 +393,18 @@ export default function DanceForm({ mode, dance, dancers, choreographers, onClos
             onFile={setSong}
           />
         </div>
+        <div className="field">
+          <label className="label" htmlFor="dance-dropbox">Dropbox link</label>
+          <input
+            id="dance-dropbox"
+            className="input"
+            type="url"
+            inputMode="url"
+            autoComplete="off"
+            value={form.dropboxUrl ?? ""}
+            onChange={(e) => set("dropboxUrl", e.target.value || null)}
+          />
+        </div>
       </section>
 
       <section className="form-section">
@@ -405,7 +415,6 @@ export default function DanceForm({ mode, dance, dancers, choreographers, onClos
             id="dance-costume"
             value={form.costume}
             onChange={(v) => set("costume", v)}
-            placeholder="Pink shorts, or paste a link"
             compact
           />
         </div>
@@ -415,7 +424,6 @@ export default function DanceForm({ mode, dance, dancers, choreographers, onClos
             id="dance-notes"
             value={form.notes}
             onChange={(v) => set("notes", v)}
-            placeholder="What to work on next"
           />
         </div>
       </section>

@@ -1,6 +1,6 @@
 # tempoh
 
-A choreography tracker for dance teachers. It keeps every dance's dancers, stage, song, costume, notes and performance date together, plus the quick combos you teach in class. Your own Notion is the database.
+A choreography tracker for dance teachers. It keeps every dance's dancers, stage, song, costume, notes and performance date together, plus the quick combos you teach in class. Each teacher signs in to their own private account.
 
 Live at https://tempohapp.vercel.app. There's a step by step guide at [/guide](https://tempohapp.vercel.app/guide).
 
@@ -16,9 +16,10 @@ Live at https://tempohapp.vercel.app. There's a step by step guide at [/guide](h
 
 ## How it works
 
-- **Sign in with Notion.** tempoh is a public Notion integration. Signing in copies the empty tempoh template into your workspace, or you can share an existing tempoh page. Your data stays in your own Notion.
-- **Postgres (Neon) keeps you signed in.** It stores your Notion connection, which databases are yours, your settings and your calendar link. The Notion token and calendar link are encrypted with AES-256-GCM, and only a hash of each session token is stored. Tables and columns are created the first time the app connects.
-- **Songs** upload straight from the browser to a private Vercel Blob store. Notion keeps a link to each song, and the player gets a fresh link that lasts an hour.
+- **Accounts.** Sign in with email and password (with forgot password) or with Google, through Supabase Auth. New accounts start empty.
+- **Data.** Supabase Postgres holds each account's dances, dancers, choreographers, combos, classes, settings and calendar link. Row level security means an account can only ever read or change its own rows. The tables, security rules and the trigger that makes each new profile are in `supabase/schema.sql`.
+- **Songs** upload straight from the browser to a private Vercel Blob store. Each dance or combo keeps a link to its song, and the player gets a fresh link that lasts an hour. Removing a dance or combo deletes its song too.
+- **Calendar links** are encrypted with AES-256-GCM before they're saved.
 - **The demo** gives each visitor a private copy of sample data in the server's memory, so no account is needed.
 
 ## Run it
@@ -29,32 +30,33 @@ cp .env.example .env.local
 npm run dev
 ```
 
-With no settings filled in, only the demo works. To try Sign in with Notion locally, fill in `.env.local` and add your local callback (for example `http://localhost:3457/api/auth/callback`) as a redirect URI on the integration.
+With no settings filled in, only the demo works. To sign in locally, set up Supabase first (below).
 
 | Setting | What it's for |
 | --- | --- |
-| `NOTION_OAUTH_CLIENT_ID`, `NOTION_OAUTH_CLIENT_SECRET` | The public Notion integration |
-| `APP_URL` | The site's address, used for the sign-in redirect and share previews |
-| `DATABASE_URL` | Neon Postgres |
-| `TOKEN_ENCRYPTION_KEY` | Encrypts Notion tokens and calendar links |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The Supabase project. Both are safe in the browser. |
+| `TOKEN_ENCRYPTION_KEY` | Encrypts calendar links |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob, for song uploads |
+| `APP_URL` | The site's address, for share previews |
 
-## Set up Sign in with Notion
+## Set up Supabase
 
-1. At https://www.notion.so/profile/integrations, create a **Public** integration.
-2. Add the redirect URI `https://YOUR-SITE/api/auth/callback`.
-3. Set the template to the published **tempoh template** page.
-4. Add the privacy policy (`/privacy`) and terms (`/terms`) links.
-5. Copy the OAuth client ID and secret into the settings above.
+`supabase/SETUP.md` walks through it: make the project, run `supabase/schema.sql`, set the sign-in addresses, turn on email confirmation, and connect Google sign-in. Styled sign-up and reset emails are in `supabase/email-templates/`. Supabase only lets you use them once a custom email sender (SMTP) is connected.
 
-## Notion databases
+## Database
 
-| Database | Properties |
+| Table | Columns |
 | --- | --- |
-| Dances | Name, Choreographer, Dancers, Progress, Song, Song Title, Notes, Costume, Due Date, Contract, Contract Date, Payment, Amount Paid, Payment Method, Type (formula), Avg Age (rollup) |
-| Dancers | Name, Birthdate, Set Age, Age (formula), Dances |
-| Choreographers | Name, Dances |
-| Combos | Name, Date, Class, Song Title, Notes, Song |
-| Classes | Name |
+| profiles | first name, settings, encrypted calendar link (one per account, made on sign-up) |
+| dances | name, choreographer, stage, due date, notes, costume, song title, contract, contract date, payment, amount paid, payment method, song link and file name |
+| dance_dancers | which dancers are in each dance, in order |
+| dancers | name, birthdate, set age |
+| choreographers | name |
+| combos | name, date, class, song title, notes, song link and file name |
+| classes | name |
 
-The app reads and writes these by name, so keep the database and property names as they are. Older tempoh pages without Combos and Classes get them added the first time Combos is used.
+Notes and costumes keep their formatting as JSON (see `src/lib/richtext.ts`).
+
+## History
+
+tempoh first used each teacher's own Notion as its database, with Sign in with Notion. In November 2026 it moved to its own Supabase accounts and database.

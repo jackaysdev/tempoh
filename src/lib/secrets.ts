@@ -1,6 +1,6 @@
-import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
+import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 
-// Notion access tokens are encrypted before they're stored, with a key that only lives in
+// Private calendar links are encrypted before they're stored, with a key that only lives in
 // the app's environment settings (TOKEN_ENCRYPTION_KEY, 32 random bytes in base64).
 
 function key() {
@@ -24,5 +24,3 @@ export function decrypt(stored: string) {
 }
 
 export const randomToken = () => randomBytes(32).toString("base64url");
-
-export const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");

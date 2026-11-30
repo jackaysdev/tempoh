@@ -17,8 +17,8 @@ export default function TermsPage() {
           will always be available or work without errors.
         </p>
         <p>
-          Your dances are saved in your own Notion workspace, so keep your own copies of anything
-          important there. Notion&apos;s own terms also apply to your workspace and any files you upload.
+          Keep your own copies of anything important, like your song files, since tempoh is a personal
+          project and could change or go away.
         </p>
         <p>
           Please only add information you have permission to keep, such as your dancers&apos; names and

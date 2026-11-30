@@ -48,7 +48,7 @@ export interface Store {
   songSource(danceId: string): Promise<SongSource | null>;
   /** Demo only: stores the file itself. */
   uploadSong(danceId: string, file: File): Promise<void>;
-  /** Notion only: saves a song already uploaded to Vercel Blob. */
+  /** Signed-in accounts: saves a song the browser already uploaded to Vercel Blob. */
   linkSong(danceId: string, song: SongSource): Promise<void>;
   removeSong(danceId: string): Promise<void>;
 }

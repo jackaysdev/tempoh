@@ -14,7 +14,7 @@ async function font(weight: number, text: string) {
   return fetch(url).then((r) => r.arrayBuffer());
 }
 
-const tagline = "Dances, dancers, songs and stages, saved in your own Notion.";
+const tagline = "Dances, dancers, songs and stages, all in one place.";
 const stages = ["#D5D9E0", "#9CC8F2", "#F4A48C", "#8FD3C7", "#F5CF7A"];
 
 export default async function OpenGraphImage() {

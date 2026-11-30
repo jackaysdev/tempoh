@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  IconBrandDropbox,
   IconMusic,
   IconPencil,
   IconPlayerPlayFilled,
@@ -11,7 +12,7 @@ import {
 } from "@tabler/icons-react";
 import { useState, type CSSProperties, type DragEvent, type ReactNode } from "react";
 import { draggingFiles, droppedSong, readPref, writePref } from "@/lib/prefs";
-import { averageAge, dancerAge, danceType, formatDate, STAGE_COLORS, STAGE_STEP } from "@/lib/derive";
+import { averageAge, dancerAge, danceType, formatDate, STAGE_COLORS, STAGE_STEP, TYPE_COLORS } from "@/lib/derive";
 import { PROGRESS, type Choreographer, type Dance, type Dancer, type Progress } from "@/lib/types";
 import { isEmpty } from "@/lib/richtext";
 import DeleteButton from "./DeleteButton";
@@ -40,8 +41,16 @@ function sortDances(a: Dance, b: Dance) {
 }
 
 const FILTERS = ["All", ...PROGRESS] as const;
-const TYPES = ["All", "Solo", "Duo", "Trio", "Group"] as const;
+// The top cards filter by stage or by type, one at a time.
+const MODES = ["status", "type"] as const;
+type Mode = (typeof MODES)[number];
+// Duos and trios share a card; everything with four or more dancers (or none yet) is a group.
+const TYPES = ["All", "Solos", "Duos/Trios", "Groups"] as const;
 type TypeFilter = (typeof TYPES)[number];
+function typeGroup(dance: Dance): Exclude<TypeFilter, "All"> {
+  const type = danceType(dance.dancerIds.length);
+  return type === "Solo" ? "Solos" : type === "Group" ? "Groups" : "Duos/Trios";
+}
 // Payment and contract are only tracked on solos, so these filters show solos only.
 // A blank payment reads as Unpaid and a blank contract as Not sent, matching the cards.
 const PAYMENTS = ["All", "Not paid yet", "Unpaid", "Partial paid", "Paid"] as const;
@@ -66,10 +75,10 @@ function contractMatches(dance: Dance, f: ContractFilter) {
 export default function DancesView(props: Props) {
   const { dances, dancers, choreographers, view, onPlay, onStatus, onDropSong, onEdit, onDelete } = props;
   // This view only mounts after data loads in the browser, so saved settings can be read up front.
-  const [filter, setFilterState] = useState<Progress | "All">(() => readPref("filter", FILTERS, "All"));
+  const [savedFilter, setFilterState] = useState<Progress | "All">(() => readPref("filter", FILTERS, "All"));
   const [choreographer, setChoreographerState] = useState<string>(() => readPref<string>("choreographer", null, ""));
   const [dropTarget, setDropTarget] = useState<string | null>(null);
-  // Dances whose new stage is still saving to Notion.
+  // Dances whose new stage is still saving.
   const [saving, setSaving] = useState<string[]>([]);
   // Upload progress by dance id: a percentage, or null while there's no percentage to show.
   const [uploading, setUploading] = useState<Record<string, number | null>>({});
@@ -78,10 +87,22 @@ export default function DancesView(props: Props) {
     setFilterState(f);
     writePref("filter", f);
   };
-  const [typeFilter, setTypeFilterState] = useState<TypeFilter>(() => readPref("type", TYPES, "All"));
+  const [savedType, setTypeFilterState] = useState<TypeFilter>(() => readPref("typeGroup", TYPES, "All"));
   const setTypeFilter = (t: TypeFilter) => {
     setTypeFilterState(t);
-    writePref("type", t);
+    writePref("typeGroup", t);
+  };
+  const [mode, setModeState] = useState<Mode>(() => readPref("cardMode", MODES, "status"));
+  // Only the filter for the cards on screen applies, so one saved from the other set can't quietly hide dances.
+  const filter = mode === "status" ? savedFilter : "All";
+  const typeFilter = mode === "type" ? savedType : "All";
+  // Switching the cards drops the other card filter, so what's listed always matches the highlighted card.
+  const setMode = (m: Mode) => {
+    if (m === mode) return;
+    setModeState(m);
+    writePref("cardMode", m);
+    if (m === "status") setTypeFilter("All");
+    else setFilter("All");
   };
   const setChoreographer = (id: string) => {
     setChoreographerState(id);
@@ -107,7 +128,7 @@ export default function DancesView(props: Props) {
   const inScope = dances.filter(
     (d) =>
       (!activeChoreographer || d.choreographerId === activeChoreographer) &&
-      (typeFilter === "All" || danceType(d.dancerIds.length) === typeFilter) &&
+      (typeFilter === "All" || typeGroup(d) === typeFilter) &&
       (!soloOnly || danceType(d.dancerIds.length) === "Solo") &&
       paymentMatches(d, paymentFilter) &&
       contractMatches(d, contractFilter),
@@ -124,14 +145,30 @@ export default function DancesView(props: Props) {
   const listKey = `${filter}-${typeFilter}-${activeChoreographer}-${paymentFilter}-${contractFilter}`;
   const shown = inScope.filter((d) => filter === "All" || d.progress === filter).sort(sortDances);
 
-  const filters: { key: Progress | "All"; count: number; color: string }[] = [
-    { key: "All", count: inScope.length, color: "#EDEDF0" },
+  const statusCards = [
+    { key: "All", label: "All dances", count: inScope.length, color: "currentColor" },
     ...PROGRESS.map((p) => ({
       key: p,
+      label: p,
       count: inScope.filter((d) => d.progress === p).length,
       color: STAGE_COLORS[p].bg,
     })),
   ];
+  // Type cards count everything the other filters allow, before the type itself is picked.
+  const anyType = dances.filter(
+    (d) =>
+      (!activeChoreographer || d.choreographerId === activeChoreographer) &&
+      (!soloOnly || danceType(d.dancerIds.length) === "Solo") &&
+      paymentMatches(d, paymentFilter) &&
+      contractMatches(d, contractFilter),
+  );
+  const typeCards = TYPES.map((t) => ({
+    key: t,
+    label: t === "All" ? "All dances" : t,
+    count: t === "All" ? anyType.length : anyType.filter((d) => typeGroup(d) === t).length,
+    color: t === "All" ? "currentColor" : TYPE_COLORS[t].bg,
+  }));
+
   const info = (dance: Dance) => {
     const members = dance.dancerIds.map((id) => byId.get(id)).filter((d): d is Dancer => !!d);
     const type = danceType(dance.dancerIds.length);
@@ -316,6 +353,12 @@ export default function DancesView(props: Props) {
             <IconPencil size={13} />
             Edit
           </button>
+          {dance.dropboxUrl && (
+            <a className="btn" href={dance.dropboxUrl} target="_blank" rel="noopener noreferrer">
+              <IconBrandDropbox size={14} aria-hidden />
+              Dropbox
+            </a>
+          )}
           <DeleteButton compact label={dance.name} onDelete={() => onDelete(dance)} />
         </div>
       </div>
@@ -324,31 +367,46 @@ export default function DancesView(props: Props) {
 
   return (
     <>
-      <section className="stat-row" aria-label="Filter by stage">
-        {filters.map((f) => (
-          <button key={f.key} className="stat" aria-pressed={filter === f.key} onClick={() => setFilter(f.key)}>
-            <span key={f.count} className="stat-count">
-              {f.count}
-            </span>
-            <span className="stat-label">{f.key === "All" ? "All dances" : f.key}</span>
-            <span className="stat-bar" style={{ background: f.key === "All" ? "currentColor" : f.color }} />
+      <div className="stat-mode toggle-group" role="group" aria-label="Filter the cards by">
+        {MODES.map((m) => (
+          <button key={m} type="button" className="mode-toggle" aria-pressed={mode === m} onClick={() => setMode(m)}>
+            {m === "status" ? "Status" : "Type"}
           </button>
         ))}
-      </section>
+      </div>
+
+      {mode === "status" ? (
+        <section className="stat-row" aria-label="Filter by status">
+          {statusCards.map((f) => (
+            <button
+              key={f.key}
+              className="stat"
+              aria-pressed={filter === f.key}
+              onClick={() => setFilter(f.key as Progress | "All")}
+            >
+              <span key={f.count} className="stat-count">
+                {f.count}
+              </span>
+              <span className="stat-label">{f.label}</span>
+              <span className="stat-bar" style={{ background: f.color }} />
+            </button>
+          ))}
+        </section>
+      ) : (
+        <section className="stat-row types" aria-label="Filter by type">
+          {typeCards.map((f) => (
+            <button key={f.key} className="stat" aria-pressed={typeFilter === f.key} onClick={() => setTypeFilter(f.key)}>
+              <span key={f.count} className="stat-count">
+                {f.count}
+              </span>
+              <span className="stat-label">{f.label}</span>
+              <span className="stat-bar" style={{ background: f.color }} />
+            </button>
+          ))}
+        </section>
+      )}
 
       <div className="filter-row">
-        <select
-          className="filter-select"
-          value={typeFilter}
-          onChange={(e) => setTypeFilter(e.target.value as TypeFilter)}
-          aria-label="Filter by type"
-        >
-          {TYPES.map((t) => (
-            <option key={t} value={t}>
-              {t === "All" ? "All types" : `${t}s`}
-            </option>
-          ))}
-        </select>
         {choreographers.length > 1 && (
           <select
             className="filter-select"

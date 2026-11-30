@@ -1,18 +1,34 @@
 import { connection } from "next/server";
 import { handle } from "@/lib/api";
 import { calendarEvents, checkCalendar, normalizeCalendarUrl, type CalendarEvent } from "@/lib/calendar";
-import { currentAccount, currentDemoId, saveCalendarUrl } from "@/lib/session";
+import { decrypt, encrypt } from "@/lib/secrets";
+import { currentDemoId } from "@/lib/session";
+import { currentUser, type SignedInUser } from "@/lib/supabase";
 import { SignedOutError } from "@/lib/store";
 import { demoCalendar, setDemoCalendar } from "@/lib/store/demo";
 
-type Who = { kind: "account"; botId: string; url: string | null } | { kind: "demo"; id: string };
+type Who = { kind: "account"; user: SignedInUser; url: string | null } | { kind: "demo"; id: string };
 
 async function who(): Promise<Who> {
-  const account = await currentAccount();
-  if (account) return { kind: "account", botId: account.botId, url: account.calendarUrl };
+  const user = await currentUser();
+  if (user) {
+    const { data, error } = await user.sb.from("profiles").select("calendar_url").maybeSingle();
+    if (error) throw new Error(`Couldn't load your calendar: ${error.message}`);
+    const stored = data?.calendar_url as string | null | undefined;
+    return { kind: "account", user, url: stored ? decrypt(stored) : null };
+  }
   const demoId = await currentDemoId();
   if (demoId) return { kind: "demo", id: demoId };
   throw new SignedOutError();
+}
+
+/** The calendar link is encrypted before it's saved, so only this app can read it. */
+async function saveCalendarUrl(user: SignedInUser, url: string | null) {
+  const { error } = await user.sb
+    .from("profiles")
+    .update({ calendar_url: url ? encrypt(url) : null })
+    .eq("id", user.id);
+  if (error) throw new Error(`Couldn't save your calendar: ${error.message}`);
 }
 
 /** A made-up weekly studio schedule for the demo, placed in the visitor's own week. */
@@ -79,7 +95,7 @@ export function PATCH(req: Request) {
     const name = await checkCalendar(url);
     const me = await who();
     if (me.kind === "demo") setDemoCalendar(me.id, { kind: "link", url, name });
-    else await saveCalendarUrl(me.botId, url);
+    else await saveCalendarUrl(me.user, url);
     return { connected: true, name };
   });
 }
@@ -88,7 +104,7 @@ export function DELETE() {
   return handle(async () => {
     const me = await who();
     if (me.kind === "demo") setDemoCalendar(me.id, null);
-    else await saveCalendarUrl(me.botId, null);
+    else await saveCalendarUrl(me.user, null);
     return { connected: false };
   });
 }

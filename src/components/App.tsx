@@ -350,18 +350,14 @@ export default function App() {
               <p>
                 You&apos;re trying the demo with sample data. Changes only last
                 while it&apos;s open.{" "}
-                <a className="link" href="/api/auth/login">
-                  Sign in with Notion
+                <a className="link" href="/signup">
+                  Create an account
                 </a>{" "}
                 to use your own.
               </p>
             ) : (
               <p>
-                {INTRO[current]}
-                {data?.mode === "notion" && data.who.workspace
-                  ? `, from ${data.who.workspace} in Notion`
-                  : ""}
-                .
+                {INTRO[current]}.
               </p>
             )}
           </div>
@@ -535,6 +531,19 @@ export default function App() {
             .join(", ")}
           onClose={() => setPlaying(null)}
           onUploaded={refresh}
+          marks={playing.item.songMarks ?? []}
+          onSaveMarks={async (songMarks) => {
+            const c = combos.find((x) => x.id === playing.item.id) ?? playing.item;
+            await api.patch(`/api/combos/${c.id}`, {
+              name: c.name,
+              date: c.date,
+              classId: c.classId,
+              songTitle: c.songTitle,
+              notes: c.notes,
+              songMarks,
+            });
+            refresh();
+          }}
         />
       )}
 

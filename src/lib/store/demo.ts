@@ -3,7 +3,7 @@ import { DEFAULT_SETTINGS, type Choreographer, type ClassItem, type Combo, type 
 import { DEMO_SONG_LIMIT } from "../songs";
 import type { Store } from "./types";
 
-// In-memory sample data used when no Notion token is set, so the app can be
+// In-memory sample data used for "Try the demo", so the app can be
 // tried locally. Everything resets when the server restarts.
 
 interface DemoState {
@@ -44,6 +44,7 @@ function seed(): DemoState {
     amountPaid: null,
     paymentMethod: null,
     songName: null,
+    dropboxUrl: null,
   };
   const dances: Dance[] = [
     { ...base, id: "d1", name: "Midnight Bloom", dancerIds: ["p1"], progress: "Cleaning", dueDate: "2027-03-14", notes: fromPlain("Clean the turn sequence in the second chorus."), songTitle: "Midnight Bloom", costume: fromPlain("Navy velvet, ordered"), contract: "Signed", contractDate: "2026-09-12", payment: "Partial paid", amountPaid: 150, paymentMethod: "Venmo" },
@@ -60,7 +61,7 @@ function seed(): DemoState {
   ];
   // Dated in the weeks around the demo, so the newest ones read as recent.
   const daysAgo = (n: number) => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
-  const combo = { songName: null, songTitle: "", notes: "" };
+  const combo = { songName: null, songTitle: "", notes: "", songMarks: [] as number[] };
   const combos: Combo[] = [
     { ...combo, id: "m1", classId: "k1", name: "Chaine turns into kick ball change", date: daysAgo(2), songTitle: "Levitating, Dua Lipa", notes: "Spot the back wall. Counts 5 to 8 are the tricky part." },
     { ...combo, id: "m2", classId: "k1", name: "Leaps across the floor", date: daysAgo(9) },

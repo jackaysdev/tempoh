@@ -1,6 +1,7 @@
-import { currentAccount, currentDemoId } from "../session";
+import { currentDemoId } from "../session";
+import { currentUser } from "../supabase";
 import { createDemoStore } from "./demo";
-import { createNotionStore } from "./notion";
+import { createSupabaseStore } from "./supabase";
 import type { Store } from "./types";
 
 export class SignedOutError extends Error {
@@ -9,13 +10,14 @@ export class SignedOutError extends Error {
   }
 }
 
-/** The data store for whoever is making this request: their Notion, or their demo copy. */
+/** The data store for whoever is making this request: their tempoh account, or their demo copy. */
 export async function getStore(): Promise<Store & { who: { name: string | null; workspace: string | null } }> {
-  const account = await currentAccount();
-  if (account) {
+  const user = await currentUser();
+  if (user) {
+    const { data } = await user.sb.from("profiles").select("first_name").maybeSingle();
     return {
-      ...createNotionStore(account),
-      who: { name: account.name, workspace: account.workspaceName },
+      ...createSupabaseStore(user),
+      who: { name: (data?.first_name as string | null) ?? null, workspace: null },
     };
   }
   const demoId = await currentDemoId();

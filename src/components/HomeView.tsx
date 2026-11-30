@@ -46,8 +46,8 @@ export default function HomeView({ data, firstName, onOpen, onNew, onCalendar }:
         {data.mode === "demo" && (
           <p className="home-demo">
             You&apos;re trying the demo with sample data.{" "}
-            <a className="link" href="/api/auth/login">
-              Sign in with Notion
+            <a className="link" href="/signup">
+              Create an account
             </a>{" "}
             to use your own.
           </p>

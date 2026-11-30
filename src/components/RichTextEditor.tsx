@@ -33,7 +33,7 @@ function setLink(editor: Editor) {
 
 export default function RichTextEditor({ id, value, onChange, placeholder, compact }: Props) {
   const editor = useEditor({
-    // Only the formatting Notion text properties can store.
+    // Only the formatting tempoh saves (see src/lib/richtext.ts).
     extensions: [
       StarterKit.configure({
         heading: false,

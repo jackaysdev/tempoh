@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "tempoh",
     short_name: "tempoh",
-    description: "A choreography tracker for dance teachers. Dances, dancers, songs and stages, saved in your own Notion.",
+    description: "A choreography tracker for dance teachers. Dances, dancers, songs and stages, all in one place.",
     start_url: "/",
     display: "standalone",
     background_color: "#E9E9EC",

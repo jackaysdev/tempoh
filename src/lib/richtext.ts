@@ -1,7 +1,7 @@
 import type { JSONContent } from "@tiptap/react";
 
-// Formatted text as Notion stores it: a list of runs, each with its own styling.
-// Notion text properties have no real lists, so a bullet is a line starting with "• ".
+// Formatted text as tempoh stores it (a jsonb column in Supabase): a list of runs, each with its own styling.
+// There are no real lists, so a bullet is a line starting with "• ".
 
 export interface Segment {
   text: string;
@@ -84,43 +84,6 @@ export function stripBullet(line: RichText): RichText | null {
     skip = 0;
   }
   return out;
-}
-
-// ---- Notion ----
-
-interface NotionRichTextItem {
-  plain_text: string;
-  href: string | null;
-  annotations: { bold: boolean; italic: boolean; underline: boolean; strikethrough: boolean };
-}
-
-export function fromNotion(items: NotionRichTextItem[]): RichText {
-  return merge(
-    items.map((t) => ({
-      text: t.plain_text,
-      bold: t.annotations.bold || undefined,
-      italic: t.annotations.italic || undefined,
-      underline: t.annotations.underline || undefined,
-      strike: t.annotations.strikethrough || undefined,
-      href: t.href ?? undefined,
-    })),
-  );
-}
-
-export function toNotion(rt: RichText) {
-  // Notion caps each rich text item at 2000 characters.
-  return rt.flatMap((seg) =>
-    (seg.text.match(/[\s\S]{1,2000}/g) ?? []).map((content) => ({
-      type: "text" as const,
-      text: { content, link: seg.href ? { url: seg.href } : null },
-      annotations: {
-        bold: !!seg.bold,
-        italic: !!seg.italic,
-        underline: !!seg.underline,
-        strikethrough: !!seg.strike,
-      },
-    })),
-  );
 }
 
 // ---- Editor (TipTap) ----

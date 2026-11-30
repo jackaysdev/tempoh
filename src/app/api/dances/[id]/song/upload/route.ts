@@ -1,6 +1,6 @@
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { NextResponse } from "next/server";
-import { currentAccount } from "@/lib/session";
+import { currentUser } from "@/lib/supabase";
 import { SONG_LIMIT } from "@/lib/songs";
 
 // Gives the browser a short-lived token to upload a song straight to Vercel Blob.
@@ -12,7 +12,7 @@ export async function POST(request: Request) {
       body,
       request,
       onBeforeGenerateToken: async (pathname) => {
-        if (!(await currentAccount())) throw new Error("Sign in with Notion to upload songs");
+        if (!(await currentUser())) throw new Error("Sign in to upload songs");
         if (!pathname.startsWith("songs/")) throw new Error("Songs only");
         return { allowedContentTypes: ["audio/*"], maximumSizeInBytes: SONG_LIMIT, addRandomSuffix: true };
       },

@@ -47,7 +47,26 @@ export function parseDance(body: Body): DanceInput {
     payment: solo ? oneOf(body.payment, PAYMENT) : null,
     amountPaid: solo ? moneyOrNull(body.amountPaid) : null,
     paymentMethod: solo ? oneOf(body.paymentMethod, PAYMENT_METHOD) : null,
+    dropboxUrl: dropboxUrl(body.dropboxUrl),
   };
+}
+
+/** A Dropbox share link, or null when the box is empty. Anything else is turned away. */
+function dropboxUrl(value: unknown): string | null {
+  const raw = str(value);
+  if (!raw) return null;
+  let url: URL;
+  try {
+    url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+  } catch {
+    throw new Error("That Dropbox link doesn't look right. Copy it again from Dropbox's Share button.");
+  }
+  const host = url.hostname.toLowerCase();
+  if (!(host === "dropbox.com" || host.endsWith(".dropbox.com") || host === "db.tt")) {
+    throw new Error("Paste a Dropbox link, from Dropbox's Share button.");
+  }
+  url.protocol = "https:";
+  return url.toString().slice(0, 2000);
 }
 
 export function parseDancer(body: Body): DancerInput {
@@ -72,7 +91,17 @@ export function parseCombo(body: Body): ComboInput {
     classId: str(body.classId) || null,
     songTitle: str(body.songTitle),
     notes: typeof body.notes === "string" ? body.notes.trim().slice(0, 4000) : "",
+    songMarks: songMarks(body.songMarks),
   };
+}
+
+/** Saved spots in a song: up to 30, in tenths of a second, earliest first, no repeats. */
+function songMarks(value: unknown): number[] {
+  if (!Array.isArray(value)) return [];
+  const times = value
+    .filter((v): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 3 * 60 * 60)
+    .map((v) => Math.round(v * 10) / 10);
+  return [...new Set(times)].sort((a, b) => a - b).slice(0, 30);
 }
 
 export function parseClass(body: Body): ClassInput {

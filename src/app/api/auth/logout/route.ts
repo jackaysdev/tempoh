@@ -1,11 +1,12 @@
-import { NextResponse, type NextRequest } from "next/server";
-import { DEMO_COOKIE, SESSION_COOKIE, endSession } from "@/lib/session";
+import { NextResponse } from "next/server";
+import { DEMO_COOKIE } from "@/lib/session";
+import { supabaseReady, supabaseServer } from "@/lib/supabase";
 
-export async function POST(request: NextRequest) {
-  const token = request.cookies.get(SESSION_COOKIE)?.value;
-  if (token) await endSession(token).catch((err) => console.error(err));
+export async function POST() {
+  if (supabaseReady()) await (await supabaseServer()).auth.signOut().catch((err) => console.error(err));
   const res = NextResponse.json({ ok: true });
-  res.cookies.delete(SESSION_COOKIE);
   res.cookies.delete(DEMO_COOKIE);
+  // The old Notion-era sign-in cookie, if it's still around.
+  res.cookies.delete("choreo_session");
   return res;
 }

@@ -5,7 +5,7 @@ import "./globals.css";
 const jakarta = Plus_Jakarta_Sans({ variable: "--font-body", subsets: ["latin"], weight: ["400", "500", "600", "700", "800"] });
 
 const description =
-  "A choreography tracker for dance teachers. Keep dances, dancers, songs, costumes and solo payments in one place, saved in your own Notion.";
+  "A choreography tracker for dance teachers. Keep dances, dancers, songs, costumes and solo payments in one place.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.APP_URL ?? "https://tempohapp.vercel.app"),

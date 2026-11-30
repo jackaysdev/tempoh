@@ -25,6 +25,7 @@ export default function ComboForm({ mode, combo, classes, classId, onClose, onSa
     classId: combo ? combo.classId : (classId ?? classes[0]?.id ?? null),
     songTitle: combo?.songTitle ?? "",
     notes: combo?.notes ?? "",
+    songMarks: combo?.songMarks ?? [],
   }));
   const [song, setSong] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
@@ -91,7 +92,6 @@ export default function ComboForm({ mode, combo, classes, classId, onClose, onSa
             autoFocus
             value={form.name}
             onChange={(e) => set("name", e.target.value)}
-            placeholder="Pirouette prep across the floor"
           />
         </div>
 
@@ -142,7 +142,6 @@ export default function ComboForm({ mode, combo, classes, classId, onClose, onSa
             className="input"
             value={form.songTitle}
             onChange={(e) => set("songTitle", e.target.value)}
-            placeholder="Levitating, Dua Lipa"
           />
         </div>
 
@@ -153,7 +152,6 @@ export default function ComboForm({ mode, combo, classes, classId, onClose, onSa
             className="input"
             value={form.notes}
             onChange={(e) => set("notes", e.target.value)}
-            placeholder="Counts 5 to 8 are the tricky part"
           />
         </div>
         {/* Lets Enter in the name field add the combo. */}

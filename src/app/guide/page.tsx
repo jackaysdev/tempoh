@@ -90,9 +90,8 @@ export default function GuidePage() {
       <div className="g-intro">
         <h1>How tempoh works</h1>
         <p>
-          Everything you track lives in your own Notion. tempoh gives it a calm
-          place to work: your week, your competition dances, and the combos you
-          teach in class.
+          tempoh gives your teaching a calm place to live: your week, your
+          competition dances, and the combos you teach in class.
         </p>
       </div>
 
@@ -105,24 +104,27 @@ export default function GuidePage() {
               go={{ href: "/welcome", text: "Open the welcome page" }}
               n={1}
               title="Get started"
-              label="The welcome screen with Sign in with Notion and Try the demo"
+              label="The sign-in screen with Continue with Google, Sign in and Try the demo"
               art={
                 <div className="g-card" style={{ width: 180, gap: 10 }}>
                   <span className="g-mini-word">
                     temp<b>oh</b>
                   </span>
+                  <span className="g-btn">Continue with Google</span>
                   <Bar w="90%" />
                   <Bar w="70%" />
-                  <span className="g-btn dark ring">Sign in with Notion</span>
+                  <span className="g-btn dark ring">Sign in</span>
                   <span className="g-btn">Try the demo</span>
                 </div>
               }
             >
-              <li>Press Sign in with Notion.</li>
               <li>
-                When Notion asks, choose to copy the tempoh template. It adds a
-                tempoh page with your Dances, Dancers, Choreographers, Combos
-                and Classes.
+                Press Create an account, or Continue with Google to skip the
+                password.
+              </li>
+              <li>
+                New accounts start empty. Add your first dancer or dance from
+                Home.
               </li>
               <li>
                 Just looking? Try the demo. It uses sample data and resets when
@@ -531,9 +533,8 @@ export default function GuidePage() {
         <div>
           <b>Your data stays yours</b>
           <span>
-            Everything is saved in your own Notion, so you can see and edit it
-            there too. Keep the database and property names as they are so
-            tempoh can find them.
+            Only your account can see your dances, dancers and songs. Removing
+            something in tempoh deletes it for good.
           </span>
         </div>
         <Link href="/">Go to tempoh</Link>

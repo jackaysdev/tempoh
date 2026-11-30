@@ -5,7 +5,7 @@ import type { AppData } from "./types";
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init);
   const body = await res.json().catch(() => ({}));
-  // A signed-out browser (expired session or removed Notion connection) goes back to the welcome page.
+  // A signed-out browser (for example, an expired session) goes back to the welcome page.
   // This runs outside React, so a full page load is the only option here.
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   if (res.status === 401 && !url.startsWith("/api/auth/")) window.location.assign("/welcome");
@@ -42,7 +42,7 @@ export async function uploadSong(
 ) {
   if (mode === "demo") {
     if (file.size > DEMO_SONG_LIMIT) {
-      throw new Error(`Demo songs can be up to ${mb(DEMO_SONG_LIMIT)}. Sign in with Notion to add bigger ones.`);
+      throw new Error(`Demo songs can be up to ${mb(DEMO_SONG_LIMIT)}. Create an account to add bigger ones.`);
     }
     // Demo songs are small and go through the server, so there's no percentage to show.
     onProgress?.(null);
@@ -57,7 +57,7 @@ export async function uploadSong(
     multipart: file.size > 8 * 1024 * 1024,
     onUploadProgress: ({ percentage }) => onProgress?.(Math.min(99, Math.round(percentage))),
   });
-  // The last step saves the song to Notion, which has no percentage either.
+  // The last step saves the song to the dance, which has no percentage either.
   onProgress?.(null);
   await api.post(`/api/dances/${danceId}/song`, { url: blob.url, name: file.name });
 }

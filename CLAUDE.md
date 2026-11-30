@@ -2,12 +2,12 @@
 
 # tempoh
 
-A choreography tracker for dance teachers (the folder is still `choreo-hq`; the product name is tempoh). It keeps each dance's dancers, progress, song, notes, costumes and performance date together, and tracks solo contracts (sent/signed) and payments (unpaid/partial/paid). Notion is the database.
+A choreography tracker for dance teachers (the folder is still `choreo-hq`; the product name is tempoh). It keeps each dance's dancers, progress, song, notes, costumes and performance date together, and tracks solo contracts (sent/signed) and payments (unpaid/partial/paid). Each teacher has their own account; Supabase is the database.
 
 Live: https://tempohapp.vercel.app
 
 ## Stack
-Next.js (App Router, see the AGENTS.md note: this Next version differs from older docs, read `node_modules/next/dist/docs/` before changing framework code), React, TypeScript. Notion API (`@notionhq/client`) as the data store, Neon Postgres for sign-in sessions, Vercel Blob, TipTap for rich notes, Tabler icons, ical.js for the calendar.
+Next.js (App Router, see the AGENTS.md note: this Next version differs from older docs, read `node_modules/next/dist/docs/` before changing framework code), React, TypeScript. Supabase (Auth and Postgres, through `@supabase/ssr`) for accounts and data, Vercel Blob for songs, TipTap for rich notes, Tabler icons, ical.js for the calendar.
 
 ## Commands
 ```bash
@@ -18,31 +18,34 @@ npm run lint
 With an empty `.env.local`, only the demo works.
 
 ## How it works
-- Sign in with Notion (public integration). Signing in copies the tempoh template (Dances, Dancers, Choreographers databases) into the user's workspace.
-- Postgres stores the Notion connection (token encrypted with AES-256-GCM using `TOKEN_ENCRYPTION_KEY`) and hashed session tokens. Tables are created on first connect.
+- Sign in with email and password (with forgot password) or Google, through Supabase Auth. Pages: `/welcome` (sign in), `/signup`, `/forgot`, `/reset`; email links and Google land on `/auth/callback`. Routes in `src/app/api/auth/`.
+- `src/proxy.ts` refreshes the Supabase session on every request and sends signed-out visitors to `/welcome`. `src/lib/supabase.ts` has `currentUser()`; `src/lib/store/supabase.ts` is the data store.
+- Tables, row level security and the new-profile trigger are in `supabase/schema.sql` (run by hand in the Supabase SQL editor). Every row has `user_id`; each account can only reach its own rows. Calendar links are encrypted with AES-256-GCM using `TOKEN_ENCRYPTION_KEY` before they're saved in `profiles`.
+- Setup steps are in `supabase/SETUP.md`. Supabase project ref `leipzgfydpkjnbwigfxx`, in Jackie's personal Supabase organization. Google sign-in uses a Google Cloud project named tempoh.
 - "Try the demo" gives each visitor private sample data in server memory (`src/app/api/demo`).
 - API routes are in `src/app/api/` (dances, dancers, choreographers, classes, combos, songs, calendar, auth).
 
 ## Rules
-- The app reads and writes Notion properties by name. Don't rename properties in the Dances / Dancers / Choreographers databases without updating the code (list is in the README).
-- Songs upload from the browser to a private Vercel Blob store (up to 100 MB, 4 MB in the demo); Notion keeps a link to each.
-- Never log or return Notion access tokens; keep secrets in `.env.local`.
+- Changing a table or column means a new SQL file in `supabase/` that Jackie runs in the SQL editor, plus updating `schema.sql` and `src/lib/store/supabase.ts`. Every new table needs row level security and a `user_id` policy.
+- Songs upload from the browser to a private Vercel Blob store (up to 100 MB, 4 MB in the demo); each dance or combo keeps a link to its song. Removing a dance or combo deletes its song.
+- Never log or return secrets; keep them in `.env.local`. Only the Supabase URL and publishable key belong in the browser, never the secret key.
+- Supabase's built-in email sender only reaches Jackie's own team address. Before anyone else signs up, a custom SMTP sender (Resend) is needed; then paste in `supabase/email-templates/`.
 
 ## Look and feel
 Quiet, monochrome, rounded.
 - Font: Plus Jakarta Sans (400-800)
 - Colors (in `src/app/globals.css`): frame `#e9e9ec`, panel `#f6f6f7`, tiles `#ffffff`, ink `#18181b`, muted `#6b6b73`, danger `#b4233c`
 - Radius 28px, soft lift shadow
+- Type colors (`TYPE_COLORS` in `src/lib/derive.ts`, badges in `globals.css`): solos lavender `#cdbff7`/`#4e3399`, duos and trios pink `#f5bbd6`/`#8c2459`, groups green `#bedc93`/`#3f5e16`
 - Logo: the "turn" mark (open circle, center dot, small dot) in white on a black circle (`src/components/LogoMark.tsx`, `src/app/icon1.svg`)
 
 ## Working here
 - Deploy: `cd ~/choreo-hq && vercel deploy --prod`. Always run it from this folder; running it from `~` tries to upload the whole home folder. Ask before each production deploy.
 - Code is on GitHub at https://github.com/jackaysdev/tempoh (public). Commit only when Jackie asks. This repo's local git config commits as Jacqueline Kosky and pushes through the jackaysdev gh login (renamed from jmariedev); don't change the global git identity. Never commit `.env.local` or real student names.
 - https://choreo-hq.vercel.app forwards to the same path on tempohapp with a 308 (`src/proxy.ts`). `APP_URL` is set to the tempohapp address.
-- Notion pages: "Tempoh" holds the live data, and "Tempoh template" is the empty master that Notion copies on sign-in. Keep both.
-- Combos and Classes databases are found or created on first use; their IDs are stored in Neon (`combos_ds`, `classes_ds`). Read their properties by name too.
+- tempoh used Notion as its database until November 2026. The old Notion pages were moved to Notion's trash on 2026-11-29 after the data was copied into Supabase.
 - Songs upload to a private Vercel Blob store ("choreo-hq-songs") and play through hour-long presigned links.
-- Copy and UI rules: no em dashes, no emojis, no eyebrow labels above titles, no gradients. Color is only for stages. Use icons instead of emoji.
+- Copy and UI rules: no em dashes, no emojis, no eyebrow labels above titles, no gradients. Color is only for stages and dance types. Use icons instead of emoji.
 
 ## Updates and to-dos (Notion)
 Ideas, bugs and changes for tempoh are tracked in Jackie's "app updates" Notion database:

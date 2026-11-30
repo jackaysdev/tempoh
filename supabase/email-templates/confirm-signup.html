@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>Confirm your email</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  a.button:hover { background: #000000 !important; }
+  @media (max-width: 520px) { .card { padding: 26px 22px !important; } }
+</style>
+</head>
+<body style="margin:0; padding:0; background:#e9e9ec;">
+<!-- preview text shown in the inbox list -->
+<div style="display:none; max-height:0; overflow:hidden; opacity:0;">Confirm your email to finish setting up tempoh.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#e9e9ec" style="background-color:#e9e9ec;">
+  <tr>
+    <td align="center" style="padding:40px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;">
+        <tr>
+          <td align="center" style="padding:0 4px 18px;">
+            <img src="https://tempohapp.vercel.app/email-logo.png" width="44" height="44" alt="" style="display:block; margin:0 auto 8px; border:0;">
+            <span style="font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif; font-weight:400; font-size:20px; letter-spacing:-0.4px; color:#18181b;">temp<b style="font-weight:800;">oh</b></span>
+          </td>
+        </tr>
+        <tr>
+          <td class="card" bgcolor="#ffffff" style="background:#ffffff; border-radius:28px; box-shadow:0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.06); padding:32px 30px; font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif; font-size:15px; line-height:1.6; color:#3f3f46;">
+                  <h1 style="margin:0 0 14px; font-size:24px; line-height:1.25; font-weight:600; letter-spacing:-0.3px; color:#18181b;">Confirm your email</h1>
+                  <p style="margin:0 0 14px;">{{ if .Data.first_name }}Hi {{ .Data.first_name }},{{ else }}Hi,{{ end }}</p>
+                  <p style="margin:0 0 14px;">Thanks for making a tempoh account. Tap below to confirm your email and sign in.</p>
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:22px 0;">
+                    <tr>
+                      <td align="center" bgcolor="#18181b" style="background:#18181b; border-radius:999px;">
+                        <a class="button" href="{{ .ConfirmationURL }}" style="display:block; padding:15px 24px; font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif; font-size:15px; font-weight:600; color:#ffffff; text-decoration:none; border-radius:999px;">Confirm my email</a>
+                      </td>
+                    </tr>
+                  </table>
+                  <p style="margin:0; font-size:13px; color:#6b6b73;">Didn't sign up? You can ignore this email and no account will be made.</p>
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:22px 8px 0; font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif; font-size:12px; line-height:1.6; color:#6b6b73;">
+            You're getting this because someone signed up for tempoh with this address.<br>
+            designed and built by <a href="https://jmarie-dev-ochre.vercel.app" style="color:#3f3f46; font-weight:600; text-decoration:none;">jackays.dev</a>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

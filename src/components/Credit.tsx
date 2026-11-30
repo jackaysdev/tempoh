@@ -1,6 +1,6 @@
 // The portfolio's own domain isn't live yet, so the credit links to its Vercel address.
 // Switch to https://jackays.dev once that domain is connected.
-const PORTFOLIO_URL = "https://jmarie-dev-ochre.vercel.app";
+export const PORTFOLIO_URL = "https://jmarie-dev-ochre.vercel.app";
 
 /** A small credit at the very bottom of the page. */
 export default function Credit() {

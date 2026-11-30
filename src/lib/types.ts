@@ -30,6 +30,8 @@ export interface Dance {
   amountPaid: number | null;
   paymentMethod: PaymentMethod | null;
   songName: string | null;
+  /** A shared Dropbox link for the dance, such as a folder of videos or music edits. */
+  dropboxUrl: string | null;
 }
 
 export type DanceInput = Omit<Dance, "id" | "songName">;
@@ -60,6 +62,8 @@ export interface Combo {
   songTitle: string;
   notes: string;
   songName: string | null;
+  /** Spots in the song to jump to, in seconds, earliest first. */
+  songMarks: number[];
 }
 
 export type ComboInput = Omit<Combo, "id" | "songName">;
@@ -82,7 +86,7 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = { dances: true, combos: true, calendarDue: true };
 
 export interface AppData {
-  mode: "notion" | "demo";
+  mode: "account" | "demo";
   who: { name: string | null; workspace: string | null };
   settings: Settings;
   dances: Dance[];

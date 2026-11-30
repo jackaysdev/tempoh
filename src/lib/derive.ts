@@ -47,6 +47,13 @@ export const STAGE_COLORS: Record<Progress, { bg: string; fg: string }> = {
   Waiting: { bg: "#F5CF7A", fg: "#8A6410" },
 };
 
+/** Each dance type's own color, kept apart from the stage colors: lavender, pink and green. */
+export const TYPE_COLORS: Record<"Solos" | "Duos/Trios" | "Groups", { bg: string; fg: string }> = {
+  Solos: { bg: "#CDBFF7", fg: "#4E3399" },
+  "Duos/Trios": { bg: "#F5BBD6", fg: "#8C2459" },
+  Groups: { bg: "#BEDC93", fg: "#3F5E16" },
+};
+
 /** How far along each stage is, out of four. Waiting is paused, so it fills none. */
 export const STAGE_STEP: Record<Progress, number> = {
   Scheduled: 1,

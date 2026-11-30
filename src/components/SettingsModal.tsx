@@ -128,7 +128,7 @@ export default function SettingsModal({ settings, onClose, onSaved }: Props) {
         ))}
       </div>
       <p className={warn ? "error" : "demo-note"} style={{ padding: "8px 4px 0", margin: 0 }}>
-        {warn ? "Keep at least one section on." : "Turning a section off hides it. Nothing is deleted from Notion."}
+        {warn ? "Keep at least one section on." : "Turning a section off hides it. Nothing is deleted."}
       </p>
 
       <h3 className="settings-label">Calendar</h3>
