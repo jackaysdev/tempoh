@@ -2,7 +2,7 @@
 
 A choreography tracker for dance teachers. It keeps every dance's dancers, stage, song, costume, notes and performance date together, plus the quick combos you teach in class. Each teacher signs in to their own private account.
 
-Live at https://tempohapp.vercel.app. There's a step by step guide at [/guide](https://tempohapp.vercel.app/guide).
+Live at https://hellotempoh.vercel.app. There's a step by step guide at [/guide](https://hellotempoh.vercel.app/guide).
 
 ## What it does
 

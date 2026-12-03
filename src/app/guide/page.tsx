@@ -394,7 +394,7 @@ export default function GuidePage() {
               }
             >
               <li>
-                Open tempohapp.vercel.app in Safari on iPhone, or Chrome on
+                Open hellotempoh.vercel.app in Safari on iPhone, or Chrome on
                 Android.
               </li>
               <li>

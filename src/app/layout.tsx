@@ -8,7 +8,7 @@ const description =
   "A choreography tracker for dance teachers. Keep dances, dancers, songs, costumes and solo payments in one place.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.APP_URL ?? "https://tempohapp.vercel.app"),
+  metadataBase: new URL(process.env.APP_URL ?? "https://hellotempoh.vercel.app"),
   title: "tempoh",
   description,
   applicationName: "tempoh",

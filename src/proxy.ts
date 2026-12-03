@@ -1,8 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const OLD_HOST = "choreo-hq.vercel.app";
-const NEW_ORIGIN = "https://tempohapp.vercel.app";
+const OLD_HOSTS = ["choreo-hq.vercel.app", "tempohapp.vercel.app"];
+const NEW_ORIGIN = "https://hellotempoh.vercel.app";
 
 // Pages anyone can open, plus the files a phone needs to install the app.
 const OPEN_PATHS = [
@@ -22,8 +22,8 @@ const OPEN_PREFIXES = ["/auth/", "/api/auth/", "/icon", "/apple-icon", "/opengra
 // Each API route checks the account again for itself.
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  // The app moved from choreo-hq.vercel.app, so old links land on the same page at the new address.
-  if (request.headers.get("host") === OLD_HOST) {
+  // The app has moved addresses twice, so old links land on the same page at the current one.
+  if (OLD_HOSTS.includes(request.headers.get("host") ?? "")) {
     return NextResponse.redirect(new URL(pathname + request.nextUrl.search, NEW_ORIGIN), 308);
   }
 

@@ -14,9 +14,9 @@ One-time setup for tempoh's own sign-in and database (replacing Notion). Do thes
 
 ## 3. Sign-in addresses
 **Authentication**, then **URL Configuration**:
-- Site URL: `https://tempohapp.vercel.app`
+- Site URL: `https://hellotempoh.vercel.app`
 - Redirect URLs, add both:
-  - `https://tempohapp.vercel.app/**`
+  - `https://hellotempoh.vercel.app/**`
   - `http://localhost:3457/**`
 
 ## 4. Email and password
@@ -43,7 +43,7 @@ In Google Cloud (https://console.cloud.google.com):
 3. Under **Audience**, press **Publish app** so it isn't stuck in testing. Those three basic scopes don't need Google's review.
 4. **Clients**, then **Create client**:
    - Type **Web application**, name `tempoh`.
-   - Authorized JavaScript origins: `https://tempohapp.vercel.app` and `http://localhost:3457`.
+   - Authorized JavaScript origins: `https://hellotempoh.vercel.app` and `http://localhost:3457`.
    - Authorized redirect URI: the **Callback URL** shown in Supabase under **Authentication**, then **Sign In / Providers**, then **Google**. It looks like `https://<your-project-ref>.supabase.co/auth/v1/callback`.
 5. Copy the Client ID and Client secret into that same Supabase Google page, turn Google on and press **Save**.
 

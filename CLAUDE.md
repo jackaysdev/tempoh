@@ -4,7 +4,7 @@
 
 A choreography tracker for dance teachers (the folder is still `choreo-hq`; the product name is tempoh). It keeps each dance's dancers, progress, song, notes, costumes and performance date together, and tracks solo contracts (sent/signed) and payments (unpaid/partial/paid). Each teacher has their own account; Supabase is the database.
 
-Live: https://tempohapp.vercel.app
+Live: https://hellotempoh.vercel.app
 
 ## Stack
 Next.js (App Router, see the AGENTS.md note: this Next version differs from older docs, read `node_modules/next/dist/docs/` before changing framework code), React, TypeScript. Supabase (Auth and Postgres, through `@supabase/ssr`) for accounts and data, Vercel Blob for songs, TipTap for rich notes, Tabler icons, ical.js for the calendar.
@@ -42,7 +42,7 @@ Quiet, monochrome, rounded.
 ## Working here
 - Deploy: `cd ~/choreo-hq && vercel deploy --prod`. Always run it from this folder; running it from `~` tries to upload the whole home folder. Ask before each production deploy.
 - Code is on GitHub at https://github.com/jackaysdev/tempoh (public). Commit only when Jackie asks. This repo's local git config commits as Jacqueline Kosky and pushes through the jackaysdev gh login (renamed from jmariedev); don't change the global git identity. Never commit `.env.local` or real student names.
-- https://choreo-hq.vercel.app forwards to the same path on tempohapp with a 308 (`src/proxy.ts`). `APP_URL` is set to the tempohapp address.
+- The old addresses, https://tempohapp.vercel.app and https://choreo-hq.vercel.app, forward to the same path on hellotempoh with a 308 (`src/proxy.ts`). Keep both on the Vercel project. `APP_URL` is the hellotempoh address.
 - tempoh used Notion as its database until November 2026. The old Notion pages were moved to Notion's trash on 2026-11-29 after the data was copied into Supabase.
 - Songs upload to a private Vercel Blob store ("choreo-hq-songs") and play through hour-long presigned links.
 - Copy and UI rules: no em dashes, no emojis, no eyebrow labels above titles, no gradients. Color is only for stages and dance types. Use icons instead of emoji.
