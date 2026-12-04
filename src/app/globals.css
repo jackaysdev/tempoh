@@ -5766,3 +5766,90 @@ button.home-card:hover {
 .avail-card .form-grid .field {
   margin-top: 0;
 }
+
+/* Guide drawings for lessons */
+.g-lesson {
+  gap: 4px;
+  font-size: 12px;
+}
+
+.g-lesson .faint {
+  font-size: 10px;
+}
+
+.g-lesson .g-btn {
+  margin-top: 4px;
+  align-self: flex-start;
+  padding: 0 14px;
+}
+
+.g-status {
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Section order arrows in Settings */
+.order-btns {
+  display: flex;
+  flex-direction: column;
+  margin: -6px 0 -6px -6px;
+}
+
+.order-btns .icon-toggle {
+  width: 36px;
+  height: 30px;
+  border-radius: 10px;
+}
+
+.order-btns .icon-toggle:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+/* Waitlist and students groups */
+.student-group {
+  margin-bottom: 18px;
+}
+
+.student-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 0 4px 10px;
+}
+
+.student-group-head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.student-group-head h2 .faint {
+  font-weight: 500;
+  margin-left: 4px;
+}
+
+.student-group-head > .faint {
+  flex: 1;
+  font-size: 13px;
+}
+
+.student-group-head .btn {
+  min-height: 40px;
+  background: var(--tile);
+}
+
+/* Next lesson keeps its own height instead of stretching to match Needs you. */
+.lessons-home {
+  align-items: start;
+}
+
+.next-actions {
+  margin-top: 4px;
+}

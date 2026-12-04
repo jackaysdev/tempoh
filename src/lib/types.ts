@@ -39,7 +39,7 @@ export type DanceInput = Omit<Dance, "id" | "songName">;
 export const LEVELS = ["Beginner", "Intermediate", "Advanced", "Pre-professional"] as const;
 export type Level = (typeof LEVELS)[number];
 
-export const STUDENT_STATUS = ["active", "paused", "past"] as const;
+export const STUDENT_STATUS = ["active", "waitlist", "paused", "past"] as const;
 export type StudentStatus = (typeof STUDENT_STATUS)[number];
 
 export interface Dancer {
@@ -59,6 +59,8 @@ export interface Dancer {
   wantsToWorkOn: string;
   healthNotes: string;
   studentStatus: StudentStatus;
+  /** Your own notes, such as where they asked about lessons and when you reached out. */
+  studentNotes: string;
 }
 
 export type DancerInput = Omit<Dancer, "id">;
@@ -157,7 +159,10 @@ export const DEFAULT_LESSON_SETTINGS: LessonSettings = {
   minNoticeHours: 24,
 };
 
-/** Which sections someone uses. At least one stays on. */
+export const SECTION_KEYS = ["dances", "combos", "lessons"] as const;
+export type SectionKey = (typeof SECTION_KEYS)[number];
+
+/** Which sections someone uses, and the order they show in. All can be off; Home always stays. */
 export interface Settings {
   dances: boolean;
   combos: boolean;
@@ -165,9 +170,23 @@ export interface Settings {
   lessons: boolean;
   /** Show tempoh due dates next to calendar events on Home. */
   calendarDue: boolean;
+  /** The order of the sections in the top bar and on Home. */
+  order: SectionKey[];
 }
 
-export const DEFAULT_SETTINGS: Settings = { dances: true, combos: true, lessons: false, calendarDue: true };
+export const DEFAULT_SETTINGS: Settings = {
+  dances: true,
+  combos: true,
+  lessons: false,
+  calendarDue: true,
+  order: ["dances", "combos", "lessons"],
+};
+
+/** A saved order with any missing sections added at the end, so new sections always show up. */
+export function sectionOrder(order: readonly unknown[] | undefined): SectionKey[] {
+  const known = (order ?? []).filter((k, i, all): k is SectionKey => (SECTION_KEYS as readonly unknown[]).includes(k) && all.indexOf(k) === i);
+  return [...known, ...SECTION_KEYS.filter((k) => !known.includes(k))];
+}
 
 export interface AppData {
   mode: "account" | "demo";

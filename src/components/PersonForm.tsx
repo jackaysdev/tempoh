@@ -19,7 +19,7 @@ interface Props {
   onSaved: () => void;
 }
 
-const STATUS_NAME: Record<StudentStatus, string> = { active: "Active", paused: "Paused", past: "Past" };
+const STATUS_NAME: Record<StudentStatus, string> = { active: "Active", waitlist: "Waitlist", paused: "Paused", past: "Past" };
 
 export default function PersonForm({ kind, person, asStudent, lessons, onClose, onSaved }: Props) {
   const [name, setName] = useState(person?.name ?? "");
@@ -37,6 +37,7 @@ export default function PersonForm({ kind, person, asStudent, lessons, onClose, 
     wantsToWorkOn: person?.wantsToWorkOn ?? "",
     healthNotes: person?.healthNotes ?? "",
     studentStatus: person?.studentStatus ?? "active",
+    studentNotes: person?.studentNotes ?? "",
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -191,6 +192,11 @@ export default function PersonForm({ kind, person, asStudent, lessons, onClose, 
             <label className="label" htmlFor="student-health">Health notes</label>
             <textarea id="student-health" className="input" rows={2} value={student.healthNotes} onChange={(e) => setS("healthNotes", e.target.value)} />
             <p className="field-note">For example an old injury to ease in around. Only you can see this.</p>
+          </div>
+          <div className="field">
+            <label className="label" htmlFor="student-notes">Notes</label>
+            <textarea id="student-notes" className="input" rows={2} value={student.studentNotes} onChange={(e) => setS("studentNotes", e.target.value)} />
+            <p className="field-note">Just for you, like where they asked about lessons and when you reached out.</p>
           </div>
         </>
       )}

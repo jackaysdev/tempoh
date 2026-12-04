@@ -16,6 +16,7 @@ import {
   type LessonSettings,
   type Settings,
   DEFAULT_LESSON_SETTINGS,
+  sectionOrder,
 } from "../types";
 import type { Store } from "./types";
 
@@ -51,6 +52,7 @@ export interface DancerRow {
   wants_to_work_on: string;
   health_notes: string;
   student_status: Dancer["studentStatus"];
+  student_notes: string;
 }
 export interface LessonRow {
   id: string;
@@ -163,7 +165,7 @@ function danceColumns(input: DanceInput) {
 }
 
 export const DANCER_COLUMNS =
-  "id, name, birthdate, age, is_student, email, parent_name, phone, time_zone, level, wants_to_work_on, health_notes, student_status";
+  "id, name, birthdate, age, is_student, email, parent_name, phone, time_zone, level, wants_to_work_on, health_notes, student_status, student_notes";
 
 export const toDancer = (row: DancerRow): Dancer => ({
   id: row.id,
@@ -179,6 +181,7 @@ export const toDancer = (row: DancerRow): Dancer => ({
   wantsToWorkOn: row.wants_to_work_on ?? "",
   healthNotes: row.health_notes ?? "",
   studentStatus: row.student_status ?? "active",
+  studentNotes: row.student_notes ?? "",
 });
 
 export const dancerColumns = (input: DancerInput) => ({
@@ -195,6 +198,7 @@ export const dancerColumns = (input: DancerInput) => ({
   wants_to_work_on: input.wantsToWorkOn,
   health_notes: input.healthNotes,
   student_status: input.studentStatus,
+  student_notes: input.studentNotes,
 });
 
 export const LESSON_COLUMNS =
@@ -327,7 +331,8 @@ export function createSupabaseStore({ sb, id: userId }: SignedInUser): Store {
 
     async load() {
       const profile = maybe<{ settings: Partial<Settings> | null }>(await sb.from("profiles").select("settings").maybeSingle(), "load your settings");
-      const settings: Settings = { ...DEFAULT_SETTINGS, ...(profile?.settings ?? {}) };
+      const saved = profile?.settings ?? {};
+      const settings: Settings = { ...DEFAULT_SETTINGS, ...saved, order: sectionOrder(saved.order) };
       const none = Promise.resolve({ data: [], error: null });
       const people = settings.dances || settings.lessons;
       const [dances, links, dancers, choreographers, combos, classes, lessons, lessonSettings] = await Promise.all([

@@ -172,9 +172,8 @@ export default function App() {
   }, []);
 
   const settings: Settings = data?.settings ?? DEFAULT_SETTINGS;
-  const sections = (Object.keys(SECTIONS) as Section[]).filter(
-    (s) => s === "home" || settings[s],
-  );
+  // Home always comes first; the rest follow the order set in Settings, and only when they're on.
+  const sections: Section[] = ["home", ...settings.order.filter((s) => settings[s])];
   // A tab in a section that's turned off falls back to the first section still on.
   const current: Tab =
     sectionOf(tab) === "home" || settings[sectionOf(tab) as "dances" | "combos" | "lessons"]

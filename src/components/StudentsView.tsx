@@ -1,6 +1,6 @@
 "use client";
 
-import { IconArrowLeft, IconPencil } from "@tabler/icons-react";
+import { IconArrowLeft, IconCopy, IconPencil } from "@tabler/icons-react";
 import { useState } from "react";
 import { dancerAge } from "@/lib/derive";
 import { endOf, isBillable, lessonTimes, STATUS_COLORS, STATUS_LABEL } from "@/lib/lessons";
@@ -18,7 +18,7 @@ interface Props {
   onNewLesson: (student: Dancer) => void;
 }
 
-const STATUS_NAME: Record<StudentStatus, string> = { active: "Active", paused: "Paused", past: "Past" };
+const STATUS_NAME: Record<StudentStatus, string> = { active: "Active", waitlist: "Waitlist", paused: "Paused", past: "Past" };
 
 /** Paid up, or how many lessons are still owed. */
 function payment(lessons: Lesson[]) {
@@ -65,6 +65,7 @@ function StudentPage({ student, lessons, settings, onBack, onEdit, onLesson, onN
     ["Phone", student.phone],
     ["Wants to work on", student.wantsToWorkOn || null],
     ["Health notes", student.healthNotes || null],
+    ["Notes", student.studentNotes || null],
   ];
 
   return (
@@ -170,6 +171,7 @@ function StudentPage({ student, lessons, settings, onBack, onEdit, onLesson, onN
 
 export default function StudentsView({ students, lessons, settings, open, onOpen, onEdit, onLesson, onNewLesson }: Props) {
   const [search, setSearch] = useState("");
+  const [copied, setCopied] = useState(false);
   const [now] = useState(() => Date.now());
   if (open) {
     const current = students.find((s) => s.id === open.id) ?? open;
@@ -187,10 +189,52 @@ export default function StudentsView({ students, lessons, settings, open, onOpen
   }
 
   const q = search.trim().toLowerCase();
-  const order: Record<StudentStatus, number> = { active: 0, paused: 1, past: 2 };
+  const order: Record<StudentStatus, number> = { active: 0, waitlist: 1, paused: 2, past: 3 };
   const shown = students
-    .filter((s) => !q || s.name.toLowerCase().includes(q) || (s.email ?? "").includes(q))
+    .filter((s) => !q || s.name.toLowerCase().includes(q) || (s.email ?? "").includes(q) || s.studentNotes.toLowerCase().includes(q))
     .sort((a, b) => order[a.studentStatus] - order[b.studentStatus] || a.name.localeCompare(b.name));
+  const waiting = shown.filter((s) => s.studentStatus === "waitlist");
+  const enrolled = shown.filter((s) => s.studentStatus !== "waitlist");
+  const waitEmails = students.filter((s) => s.studentStatus === "waitlist" && s.email).map((s) => s.email!);
+
+  const copyEmails = async () => {
+    try {
+      await navigator.clipboard.writeText(waitEmails.join(", "));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  const row = (s: Dancer) => {
+    const mine = lessons.filter((l) => l.dancerId === s.id);
+    const next = mine
+      .filter((l) => (l.status === "scheduled" || l.status === "requested") && endOf(l) > now)
+      .sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0];
+    const pay = payment(mine);
+    const age = dancerAge(s);
+    const waitlisted = s.studentStatus === "waitlist";
+    return (
+      <button key={s.id} className="row student-row" onClick={() => onOpen(s)}>
+        <span className="row-title">
+          <span>{s.name}</span>
+          <span className="card-meta">
+            {[age !== null ? `Age ${age}` : null, s.level, s.timeZone ? zoneName(s.timeZone) : null].filter(Boolean).join(", ") || "No details yet"}
+          </span>
+        </span>
+        <span className="row-sub">
+          {waitlisted
+            ? s.studentNotes || s.wantsToWorkOn || s.email || "No notes yet"
+            : next
+              ? `Next: ${lessonTimes(next, settings.timeZone, s).day}, ${lessonTimes(next, settings.timeZone, s).mine}`
+              : "No lesson booked"}
+        </span>
+        {!waitlisted && <span className={`pay-chip${pay.paidUp ? " paid" : " owed"}`}>{pay.headline}</span>}
+        {s.studentStatus !== "active" && !waitlisted && <span className="soft-chip">{STATUS_NAME[s.studentStatus]}</span>}
+      </button>
+    );
+  };
 
   return (
     <>
@@ -211,31 +255,37 @@ export default function StudentsView({ students, lessons, settings, open, onOpen
             : "Nobody matches that search."}
         </div>
       ) : (
-        <div className="list">
-          {shown.map((s) => {
-            const mine = lessons.filter((l) => l.dancerId === s.id);
-            const next = mine
-              .filter((l) => (l.status === "scheduled" || l.status === "requested") && endOf(l) > now)
-              .sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0];
-            const pay = payment(mine);
-            const age = dancerAge(s);
-            return (
-              <button key={s.id} className="row student-row" onClick={() => onOpen(s)}>
-                <span className="row-title">
-                  <span>{s.name}</span>
-                  <span className="card-meta">
-                    {[age !== null ? `Age ${age}` : null, s.level, s.timeZone ? zoneName(s.timeZone) : null].filter(Boolean).join(", ") || "No details yet"}
-                  </span>
-                </span>
-                <span className="row-sub">
-                  {next ? `Next: ${lessonTimes(next, settings.timeZone, s).day}, ${lessonTimes(next, settings.timeZone, s).mine}` : "No lesson booked"}
-                </span>
-                <span className={`pay-chip${pay.paidUp ? " paid" : " owed"}`}>{pay.headline}</span>
-                {s.studentStatus !== "active" && <span className="soft-chip">{STATUS_NAME[s.studentStatus]}</span>}
-              </button>
-            );
-          })}
-        </div>
+        <>
+          {waiting.length > 0 && (
+            <section className="student-group">
+              <div className="student-group-head">
+                <h2>
+                  Waitlist <span className="faint">{waiting.length}</span>
+                </h2>
+                <span className="faint">People waiting to hear about lessons.</span>
+                {waitEmails.length > 0 && (
+                  <button className="btn" onClick={copyEmails}>
+                    <IconCopy size={14} />
+                    {copied ? "Emails copied" : "Copy emails"}
+                  </button>
+                )}
+              </div>
+              <div className="list">{waiting.map(row)}</div>
+            </section>
+          )}
+          {enrolled.length > 0 && (
+            <section className="student-group">
+              {waiting.length > 0 && (
+                <div className="student-group-head">
+                  <h2>
+                    Students <span className="faint">{enrolled.length}</span>
+                  </h2>
+                </div>
+              )}
+              <div className="list">{enrolled.map(row)}</div>
+            </section>
+          )}
+        </>
       )}
     </>
   );

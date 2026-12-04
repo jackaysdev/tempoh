@@ -1,6 +1,7 @@
 import { fromPlain } from "../richtext";
 import { addDays, zoneParts, zonedToUtc } from "../tz";
 import {
+  sectionOrder,
   DEFAULT_LESSON_SETTINGS,
   DEFAULT_SETTINGS,
   type Choreographer,
@@ -62,6 +63,7 @@ function seed(): DemoState {
     wantsToWorkOn: "",
     healthNotes: "",
     studentStatus: "active" as const,
+    studentNotes: "",
   };
   const person = (id: string, name: string, birthdate: string | null, age: number | null = null): Dancer => ({
     ...plain,
@@ -100,6 +102,12 @@ function seed(): DemoState {
       wantsToWorkOn: "Front splits", studentStatus: "paused",
     },
     person("p11", "Tess Moon", null, 8),
+    {
+      ...person("p13", "Rosa Vega", null, 15),
+      isStudent: true, email: "rosa.parent@example.com", timeZone: "America/Los_Angeles", level: "Advanced",
+      studentStatus: "waitlist", wantsToWorkOn: "Turnout and extensions",
+      studentNotes: "Asked after the fall showcase. Reach out when lessons open.",
+    },
     {
       ...person("p12", "Maya Thompson", null, 13),
       isStudent: true, email: "maya.parent@example.com", timeZone: "America/Denver", level: "Intermediate",
@@ -203,7 +211,7 @@ function stateFor(demoId: string) {
     Object.assign(state, { lessons: fresh.lessons, lessonSettings: fresh.lessonSettings, dancers: fresh.dancers });
     state.settings = { ...state.settings, lessons: true };
   }
-  state.settings = { ...DEFAULT_SETTINGS, ...state.settings };
+  state.settings = { ...DEFAULT_SETTINGS, ...state.settings, order: sectionOrder(state.settings.order) };
   return state;
 }
 

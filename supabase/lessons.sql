@@ -22,7 +22,9 @@ alter table public.dancers
   add column if not exists wants_to_work_on text not null default '',
   add column if not exists health_notes text not null default '',
   add column if not exists student_status text not null default 'active'
-    check (student_status in ('active', 'paused', 'past'));
+    check (student_status in ('active', 'paused', 'past', 'waitlist')),
+  -- Your own notes, such as where they asked about lessons and when you reached out.
+  add column if not exists student_notes text not null default '';
 
 -- One student per email, so a booking with a known email links to that student.
 create unique index if not exists dancers_email_idx

@@ -1,9 +1,9 @@
 "use client";
 
-import { IconArrowRight, IconCalendar } from "@tabler/icons-react";
+import { IconArrowRight, IconCalendar, IconChevronDown, IconChevronUp } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/client";
-import type { LessonSettings, Settings } from "@/lib/types";
+import type { LessonSettings, SectionKey, Settings } from "@/lib/types";
 import { Spinner } from "./Loading";
 import Modal from "./Modal";
 import Switch from "./Switch";
@@ -14,8 +14,6 @@ interface Props {
   onClose: () => void;
   onSaved: (settings: Settings) => void;
 }
-
-type SectionKey = "dances" | "combos" | "lessons";
 
 const SECTIONS: { key: SectionKey; name: string; desc: string }[] = [
   { key: "dances", name: "Dances", desc: "Competition dances, dancers, choreographers and solo payments" },
@@ -29,7 +27,6 @@ type Calendar = { status: "loading" } | { status: "off" } | { status: "on"; name
 export default function SettingsModal({ settings, lessonSettings, onClose, onSaved }: Props) {
   const [draft, setDraft] = useState(settings);
   const [zoom, setZoom] = useState(lessonSettings.defaultZoomUrl ?? "");
-  const [warn, setWarn] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [calendar, setCalendar] = useState<Calendar>({ status: "loading" });
@@ -44,12 +41,19 @@ export default function SettingsModal({ settings, lessonSettings, onClose, onSav
       .catch(() => setCalendar({ status: "off" }));
   }, []);
 
-  const flip = (key: SectionKey) => {
-    const next = { ...draft, [key]: !draft[key] };
-    if (!next.dances && !next.combos && !next.lessons) return setWarn(true);
-    setWarn(false);
-    setDraft(next);
-  };
+  const flip = (key: SectionKey) => setDraft((d) => ({ ...d, [key]: !d[key] }));
+
+  /** Moves a section up or down; the top bar and Home follow this order. */
+  const move = (key: SectionKey, by: -1 | 1) =>
+    setDraft((d) => {
+      const order = [...d.order];
+      const i = order.indexOf(key);
+      const j = i + by;
+      if (i < 0 || j < 0 || j >= order.length) return d;
+      [order[i], order[j]] = [order[j], order[i]];
+      return { ...d, order };
+    });
+  const ordered = draft.order.map((k) => SECTIONS.find((s) => s.key === k)!).filter(Boolean);
 
   const connect = async () => {
     if (!link.trim()) return setCalendarError("Paste your calendar's secret address first");
@@ -120,8 +124,28 @@ export default function SettingsModal({ settings, lessonSettings, onClose, onSav
     >
       <h3 className="settings-label">Sections</h3>
       <div className="switch-list">
-        {SECTIONS.map((s) => (
+        {ordered.map((s, i) => (
           <div key={s.key} className="switch-row">
+            <span className="order-btns">
+              <button
+                type="button"
+                className="icon-toggle"
+                onClick={() => move(s.key, -1)}
+                disabled={i === 0}
+                aria-label={`Move ${s.name} up`}
+              >
+                <IconChevronUp size={16} />
+              </button>
+              <button
+                type="button"
+                className="icon-toggle"
+                onClick={() => move(s.key, 1)}
+                disabled={i === ordered.length - 1}
+                aria-label={`Move ${s.name} down`}
+              >
+                <IconChevronDown size={16} />
+              </button>
+            </span>
             <span style={{ flex: 1 }}>
               <span className="switch-name">{s.name}</span>
               <span className="switch-desc">{s.desc}</span>
@@ -130,8 +154,8 @@ export default function SettingsModal({ settings, lessonSettings, onClose, onSav
           </div>
         ))}
       </div>
-      <p className={warn ? "error" : "demo-note"} style={{ padding: "8px 4px 0", margin: 0 }}>
-        {warn ? "Keep at least one section on." : "Turning a section off hides it. Nothing is deleted."}
+      <p className="demo-note" style={{ padding: "8px 4px 0", margin: 0 }}>
+        Turning a section off hides it, and nothing is deleted. Use the arrows to set the order in the top bar and on Home.
       </p>
 
       {draft.lessons && (

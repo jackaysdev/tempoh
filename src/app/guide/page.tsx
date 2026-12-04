@@ -8,7 +8,7 @@ import GuideNav from "./GuideNav";
 export const metadata: Metadata = {
   title: "How it works · tempoh",
   description:
-    "A step by step guide to tempoh: your week, dances, songs, dancers, combos, settings and your phone.",
+    "A step by step guide to tempoh: your week, dances, songs, dancers, combos, private lessons, your booking page, settings and your phone.",
 };
 
 // Small drawings of tempoh's own screens. They're simplified on purpose, so they don't go stale.
@@ -67,6 +67,8 @@ const STEPS: [string, string][] = [
   ["songs", "Add and play songs"],
   ["people", "Dancers and choreographers"],
   ["combos", "Combos for your classes"],
+  ["lessons", "Private lessons"],
+  ["booking", "Your booking page"],
   ["settings", "Settings"],
   ["phone", "On your phone"],
   ["calendar", "Connect your calendar"],
@@ -343,15 +345,100 @@ export default function GuidePage() {
             </Step>
 
             <Step
+              id="lessons"
+              go={{ href: "/?go=settings", text: "Turn on Lessons" }}
+              n={7}
+              title="Private lessons"
+              label="Home with the next lesson, both times and a Join Zoom button, and a lesson request"
+              art={
+                <div className="g-col" style={{ width: "100%" }}>
+                  <span className="g-small-title">Next lesson</span>
+                  <span className="g-card g-lesson">
+                    <b>Nora Patel</b>
+                    <span className="faint">4:00 pm yours, 1:00 pm hers</span>
+                    <span className="g-btn dark">Join Zoom</span>
+                  </span>
+                  <span className="g-card g-switch-row">
+                    <span style={{ flex: 1 }}>Maya Thompson</span>
+                    <span className="g-status" style={{ background: "#F7E3A8", color: "#6E5410" }}>
+                      Requested
+                    </span>
+                  </span>
+                </div>
+              }
+            >
+              <li>Turn on Lessons in Settings, and add your default Zoom link.</li>
+              <li>
+                Mark a dancer as a private student, or add one in Lessons, then
+                Students. Add their time zone and you&apos;ll see their time next
+                to yours.
+              </li>
+              <li>
+                Press New lesson. Afterwards, add what you worked on, an at home
+                stretch plan, and whether it&apos;s paid.
+              </li>
+              <li>
+                Home shows your next lesson with a Join Zoom button, plus
+                requests to approve, unpaid lessons and missing notes.
+              </li>
+            </Step>
+
+            <Step
+              id="booking"
+              go={{ href: "/?go=availability", text: "Set my hours" }}
+              n={8}
+              title="Your booking page"
+              label="A booking page with lesson lengths and open times to pick from"
+              art={
+                <div className="g-col" style={{ width: "100%" }}>
+                  <span className="g-small-title">Pick a time</span>
+                  <span className="g-three">
+                    {["30 min", "45 min", "60 min"].map((m, i) => (
+                      <span key={m} className={`g-btn${i === 1 ? " dark" : ""}`}>
+                        {m}
+                      </span>
+                    ))}
+                  </span>
+                  <span className="g-three">
+                    {["3:00 pm", "3:30 pm", "4:30 pm"].map((t, i) => (
+                      <span key={t} className={`g-btn${i === 1 ? " dark" : ""}`}>
+                        {t}
+                      </span>
+                    ))}
+                  </span>
+                  <span className="g-btn dark">Send request</span>
+                </div>
+              }
+            >
+              <li>
+                In Lessons, then Availability, set your weekly hours, the
+                lengths you offer, a buffer between lessons and how far ahead
+                people can book.
+              </li>
+              <li>
+                Pick a name for your link, switch the booking page on, and use
+                Copy booking link to share it.
+              </li>
+              <li>
+                Students pick a time in their own time zone and send a request.
+                Open times skip your lessons and busy times on your calendar.
+              </li>
+              <li>
+                Approve or decline from Home. No email goes out on its own yet,
+                so press Copy confirmation and send it yourself.
+              </li>
+            </Step>
+
+            <Step
               id="settings"
               go={{ href: "/?go=settings", text: "Open Settings" }}
-              n={7}
+              n={9}
               title="Make it yours in Settings"
-              label="Settings with switches for Dances and Combos and a connected calendar"
+              label="Settings with switches for Dances, Combos and Lessons and a connected calendar"
               art={
                 <div className="g-col" style={{ width: "100%" }}>
                   <span className="g-small-title">Settings</span>
-                  {["Dances", "Combos"].map((n) => (
+                  {["Dances", "Combos", "Lessons"].map((n) => (
                     <span key={n} className="g-card g-switch-row">
                       {n}
                       <span className="g-switch" />
@@ -367,8 +454,9 @@ export default function GuidePage() {
             >
               <li>Open Settings from the sliders button at the top right.</li>
               <li>
-                Only teach classes? Turn Dances off. Only competition work? Turn
-                Combos off. Nothing is deleted.
+                Turn on only what you use: Dances for competition work, Combos
+                for classes, Lessons for private lessons. Turning one off
+                deletes nothing.
               </li>
               <li>
                 Connect your calendar so your week shows on Home.{" "}
@@ -378,7 +466,7 @@ export default function GuidePage() {
 
             <Step
               id="phone"
-              n={8}
+              n={10}
               title="Keep it on your phone"
               label="A phone home screen with the tempoh app icon added"
               art={

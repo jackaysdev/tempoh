@@ -14,7 +14,7 @@ import {
   STATUS_LABEL,
 } from "@/lib/lessons";
 import { zoneParts } from "@/lib/tz";
-import type { Dancer, Lesson } from "@/lib/types";
+import type { Dancer, Lesson, SectionKey } from "@/lib/types";
 import { dateTile, formatDate, STAGE_COLORS, todayISO } from "@/lib/derive";
 import { PROGRESS, type AppData } from "@/lib/types";
 import WeekView from "./WeekView";
@@ -286,6 +286,20 @@ export default function HomeView({ data, firstName, onOpen, onNew, onCalendar, o
     .slice(0, 2);
   const latest = [...combos].sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""))[0];
   const latestTile = latest ? dateTile(latest.date) : null;
+  // Home follows the section order from Settings.
+  const rank = (key: SectionKey) => settings.order.indexOf(key);
+  const cardSections = (["dances", "combos"] as const).filter((k) => settings[k]);
+  const lessonsFirst = cardSections.every((k) => rank("lessons") < rank(k));
+  const lessonsBlock = (
+    <LessonsHome
+      data={data}
+      firstName={firstName}
+      onLesson={onLesson}
+      onStudent={onStudent}
+      onRefresh={onRefresh}
+      onNotice={onNotice}
+    />
+  );
   const classCounts = classes
     .map((c) => ({ ...c, count: combos.filter((x) => x.classId === c.id).length }))
     .sort((a, b) => b.count - a.count)
@@ -310,20 +324,12 @@ export default function HomeView({ data, firstName, onOpen, onNew, onCalendar, o
         )}
       </div>
 
-      {settings.lessons && (
-        <LessonsHome
-          data={data}
-          firstName={firstName}
-          onLesson={onLesson}
-          onStudent={onStudent}
-          onRefresh={onRefresh}
-          onNotice={onNotice}
-        />
-      )}
+      {settings.lessons && lessonsFirst && lessonsBlock}
 
+      {(settings.dances || settings.combos || settings.lessons) && (
       <div className="home-cards">
         {settings.dances && (
-          <button className="tile home-card" onClick={() => onOpen("dances")} style={{ "--i": 0 } as CSSProperties}>
+          <button className="tile home-card" onClick={() => onOpen("dances")} style={{ "--i": 0, order: rank("dances") } as CSSProperties}>
             <span className="home-card-head">
               Dances
               <span className="home-go">
@@ -354,7 +360,7 @@ export default function HomeView({ data, firstName, onOpen, onNew, onCalendar, o
         )}
 
         {settings.combos && (
-          <button className="tile home-card" onClick={() => onOpen("combos")} style={{ "--i": 1 } as CSSProperties}>
+          <button className="tile home-card" onClick={() => onOpen("combos")} style={{ "--i": 1, order: rank("combos") } as CSSProperties}>
             <span className="home-card-head">
               Combos
               <span className="home-go">
@@ -395,11 +401,11 @@ export default function HomeView({ data, firstName, onOpen, onNew, onCalendar, o
           </button>
         )}
 
-        <div className="home-card quick" style={{ "--i": 2 } as CSSProperties}>
+        <div className="home-card quick" style={{ "--i": 2, order: 9 } as CSSProperties}>
           <span className="home-card-head">Quick add</span>
           <span className="quick-sub">Jump straight into something new.</span>
           {settings.dances && (
-            <button onClick={() => onNew("dance")}>
+            <button style={{ order: rank("dances") * 2 }} onClick={() => onNew("dance")}>
               New dance
               <span>
                 <IconPlus size={15} stroke={2.4} />
@@ -407,7 +413,7 @@ export default function HomeView({ data, firstName, onOpen, onNew, onCalendar, o
             </button>
           )}
           {settings.lessons && (
-            <button onClick={() => onNew("lesson")}>
+            <button style={{ order: rank("lessons") * 2 }} onClick={() => onNew("lesson")}>
               New lesson
               <span>
                 <IconPlus size={15} stroke={2.4} />
@@ -415,7 +421,7 @@ export default function HomeView({ data, firstName, onOpen, onNew, onCalendar, o
             </button>
           )}
           {settings.combos && (
-            <button onClick={() => onNew("combo")}>
+            <button style={{ order: rank("combos") * 2 }} onClick={() => onNew("combo")}>
               New combo
               <span>
                 <IconPlus size={15} stroke={2.4} />
@@ -423,7 +429,7 @@ export default function HomeView({ data, firstName, onOpen, onNew, onCalendar, o
             </button>
           )}
           {settings.dances && (
-            <button onClick={() => onNew("dancer")}>
+            <button style={{ order: rank("dances") * 2 + 1 }} onClick={() => onNew("dancer")}>
               New dancer
               <span>
                 <IconPlus size={15} stroke={2.4} />
@@ -432,6 +438,9 @@ export default function HomeView({ data, firstName, onOpen, onNew, onCalendar, o
           )}
         </div>
       </div>
+      )}
+
+      {settings.lessons && !lessonsFirst && lessonsBlock}
 
       <WeekView
         dances={settings.dances ? dances : []}

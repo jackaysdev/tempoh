@@ -17,6 +17,7 @@ import {
   type LessonInput,
   type LessonSettings,
   type OpenHours,
+  sectionOrder,
 } from "./types";
 import { isTimeZone } from "./tz";
 import { sanitize } from "./richtext";
@@ -119,6 +120,7 @@ export function parseDancer(body: Body): DancerInput {
     wantsToWorkOn: longText(body.wantsToWorkOn, 2000),
     healthNotes: longText(body.healthNotes, 2000),
     studentStatus: oneOf(body.studentStatus, STUDENT_STATUS) ?? "active",
+    studentNotes: longText(body.studentNotes, 4000),
   };
 }
 
@@ -216,7 +218,7 @@ export function parseSettings(body: Body): Settings {
     combos: body.combos !== false,
     lessons: body.lessons === true,
     calendarDue: body.calendarDue !== false,
+    order: sectionOrder(Array.isArray(body.order) ? body.order : []),
   };
-  if (!settings.dances && !settings.combos && !settings.lessons) throw new Error("Keep at least one section on");
   return settings;
 }
