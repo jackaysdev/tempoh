@@ -1,5 +1,5 @@
 import { dayIn, sameClock, timeIn, zoneName } from "./tz";
-import type { Dancer, Lesson, LessonInput, LessonStatus } from "./types";
+import type { Dancer, Lesson, LessonInput, LessonSettings, LessonStatus } from "./types";
 
 export const STATUS_LABEL: Record<LessonStatus, string> = {
   requested: "Requested",
@@ -60,16 +60,40 @@ export function dayLabel(iso: string, zone: string, now = Date.now()) {
   return day;
 }
 
-/** A ready-to-send confirmation, with the time in the student's own zone and the Zoom link. */
-export function confirmationText(l: Lesson, student: Dancer | undefined, myZone: string, teacher: string | null) {
-  const zone = student?.timeZone ?? myZone;
-  const first = student?.name.split(/\s+/)[0] ?? "there";
-  const lines = [
-    `Hi ${first}, you're booked for a ${l.lengthMin} minute private stretch lesson on ${dayIn(l.startsAt, zone)} at ${timeIn(l.startsAt, zone)} ${zoneName(zone)} time.`,
-    l.zoomUrl ? `Zoom link: ${l.zoomUrl}` : "",
-    teacher ? `See you then, ${teacher}` : "See you then",
-  ];
-  return lines.filter(Boolean).join("\n\n");
+/** A ready-to-send confirmation in short paragraphs: the time in the student's zone, Zoom and how to pay. */
+export function confirmationText(l: Lesson, student: Dancer | undefined, settings: LessonSettings, teacher: string | null) {
+  const zone = student?.timeZone ?? settings.timeZone;
+  const who = student?.name.split(/\s+/)[0];
+  const title = settings.bookingTitle ?? bookingTitle(teacher);
+  // Sentence-case titles read better mid-sentence ("private lesson"); Title Case ones stay as she wrote them.
+  const words = title.split(/\s+/);
+  const titleCase = words.length > 1 && /^[A-Z]/.test(words[1]);
+  const lesson = titleCase ? title : title.charAt(0).toLowerCase() + title.slice(1);
+  const price = settings.prices[String(l.lengthMin)];
+  const pay = [
+    settings.venmo ? `Please Venmo ${price !== undefined ? `$${price} ` : ""}to @${settings.venmo}.` : price !== undefined ? `The lesson is $${price}.` : "",
+    settings.paymentNote ?? "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  return [
+    who ? `Hi! ${who}'s ${lesson} is confirmed.` : `Hi! Your ${lesson} is confirmed.`,
+    `${dayIn(l.startsAt, zone)}, ${timeIn(l.startsAt, zone)} ${zoneName(zone)} time\n${l.lengthMin} min over Zoom`,
+    l.zoomUrl ? `Join here: ${l.zoomUrl}` : "",
+    pay,
+    teacher ? `See you then!\n${teacher}` : "See you then!",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}
+
+/** Links that open Messages or Mail with the confirmation filled in. */
+export function sendLinks(student: Dancer | undefined, text: string, subject: string) {
+  const phone = student?.phone?.replace(/[^0-9+]/g, "");
+  return {
+    sms: phone ? `sms:${phone}?&body=${encodeURIComponent(text)}` : null,
+    mail: student?.email ? `mailto:${student.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}` : null,
+  };
 }
 
 /** The booking page's title and description when the teacher hasn't written their own. */

@@ -40,6 +40,18 @@ export const LEVELS = ["Beginner", "Intermediate", "Advanced", "Pre-professional
 export type Level = (typeof LEVELS)[number];
 
 export const STUDENT_STATUS = ["active", "waitlist", "paused", "past"] as const;
+/** How a student wants their confirmation and Zoom link sent. */
+export const CONTACT_PREFS = ["email", "text", "both"] as const;
+export type ContactPref = (typeof CONTACT_PREFS)[number];
+export const CONTACT_LABEL: Record<ContactPref, string> = { email: "Email", text: "Text", both: "Both" };
+/** How fast you usually confirm, shown on the booking page. */
+export const CONFIRM_WITHIN = ["hours", "day", "2days"] as const;
+export type ConfirmWithin = (typeof CONFIRM_WITHIN)[number];
+export const CONFIRM_LABEL: Record<ConfirmWithin, string> = {
+  hours: "Usually confirms within a few hours",
+  day: "Usually confirms within a day",
+  "2days": "Usually confirms within 2 days",
+};
 export type StudentStatus = (typeof STUDENT_STATUS)[number];
 
 export interface Dancer {
@@ -53,6 +65,8 @@ export interface Dancer {
   email: string | null;
   parentName: string | null;
   phone: string | null;
+  /** How they want the confirmation and Zoom link sent. */
+  contactPref: ContactPref | null;
   /** An IANA time zone, such as America/Los_Angeles. */
   timeZone: string | null;
   level: Level | null;
@@ -154,6 +168,14 @@ export interface LessonSettings {
   /** The booking page's title and description. Null shows the default text. */
   bookingTitle: string | null;
   bookingDescription: string | null;
+  /** A small photo for the booking page, as a data: link. */
+  photo: string | null;
+  /** Whole-dollar price for each length, keyed by minutes. A missing length shows no price. */
+  prices: Record<string, number>;
+  /** Venmo username, without the @. */
+  venmo: string | null;
+  paymentNote: string | null;
+  confirmWithin: ConfirmWithin | null;
 }
 
 export const DEFAULT_LESSON_SETTINGS: LessonSettings = {
@@ -168,6 +190,11 @@ export const DEFAULT_LESSON_SETTINGS: LessonSettings = {
   minNoticeHours: 24,
   bookingTitle: null,
   bookingDescription: null,
+  photo: null,
+  prices: {},
+  venmo: null,
+  paymentNote: null,
+  confirmWithin: "day",
 };
 
 export const SECTION_KEYS = ["dances", "combos", "lessons"] as const;

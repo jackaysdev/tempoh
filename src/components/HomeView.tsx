@@ -1,10 +1,13 @@
 "use client";
 
-import { IconArrowRight, IconPlus, IconVideo } from "@tabler/icons-react";
+import { IconArrowRight, IconCopy, IconMail, IconMessage, IconPlus, IconVideo } from "@tabler/icons-react";
+import { ageFrom } from "@/lib/derive";
+import { CONTACT_LABEL } from "@/lib/types";
 import { useState, type CSSProperties } from "react";
 import { api } from "@/lib/client";
 import {
   confirmationText,
+  sendLinks,
   dayLabel,
   endOf,
   isBillable,
@@ -100,7 +103,7 @@ function LessonsHome({ data, firstName, onLesson, onStudent, onRefresh, onNotice
 
   const copyConfirmation = async (l: Lesson) => {
     try {
-      await navigator.clipboard.writeText(confirmationText(l, byId.get(l.dancerId), zone, firstName || null));
+      await navigator.clipboard.writeText(confirmationText(l, byId.get(l.dancerId), settings, firstName || null));
       setCopied(l.id);
       setTimeout(() => setCopied(null), 2000);
     } catch {
@@ -170,35 +173,116 @@ function LessonsHome({ data, firstName, onLesson, onStudent, onRefresh, onNotice
             <h2>Needs you</h2>
             <span className="faint">{todo === 0 ? "All caught up" : `${todo} to do`}</span>
           </div>
-          {approved.map((l) => (
-            <div key={`ok-${l.id}`} className="need-request done">
-              <span className="need-title">Approved {byId.get(l.dancerId)?.name ?? "the request"}</span>
-              <span className="faint">Send them the time and Zoom link. No email goes out on its own yet.</span>
-              <div className="need-actions">
-                <button className="btn-primary" onClick={() => copyConfirmation(l)}>
-                  {copied === l.id ? "Copied" : "Copy confirmation"}
-                </button>
-                <button className="btn" onClick={() => setApproved((a) => a.filter((x) => x.id !== l.id))}>
-                  Done
+          {approved.map((l) => {
+            const st = byId.get(l.dancerId);
+            const text = confirmationText(l, st, settings, firstName || null);
+            const links = sendLinks(st, text, "Your lesson is confirmed");
+            const pref = st?.contactPref ?? "email";
+            const wantsText = pref !== "email" && links.sms;
+            const wantsMail = pref !== "text" && links.mail;
+            return (
+              <div key={`ok-${l.id}`} className="need-request done">
+                <div className="need-row-head">
+                  <span className="need-title">Send {st?.name ?? "them"} the link</span>
+                  <span className="status-chip" style={{ background: STATUS_COLORS.scheduled.bg, color: STATUS_COLORS.scheduled.fg }}>
+                    Scheduled
+                  </span>
+                </div>
+                <span className="need-sub">
+                  {pref === "text" && st?.phone ? (
+                    <>They asked for a text at <span className="nowrap">{st.phone}</span>.</>
+                  ) : pref === "both" && st?.phone ? (
+                    <>
+                      They asked for a text at <span className="nowrap">{st.phone}</span> and an email at {st?.email}.
+                    </>
+                  ) : (
+                    `They asked for an email${st?.email ? ` at ${st.email}` : ""}.`
+                  )}{" "}
+                  tempoh doesn&apos;t send it on its own yet.
+                </span>
+                <span className="need-label">Message</span>
+                <div className="need-message">{text}</div>
+                <div className="need-send">
+                  {wantsText && (
+                    <a className="btn-primary" href={links.sms!}>
+                      <IconMessage size={15} aria-hidden />
+                      Open in Messages
+                    </a>
+                  )}
+                  {wantsMail && (
+                    <a className={wantsText ? "btn" : "btn-primary"} href={links.mail!}>
+                      <IconMail size={15} aria-hidden />
+                      Open in Mail
+                    </a>
+                  )}
+                  <button className="btn" onClick={() => copyConfirmation(l)}>
+                    <IconCopy size={15} aria-hidden />
+                    {copied === l.id ? "Copied" : "Copy text"}
+                  </button>
+                </div>
+                <button className="text-btn need-clear" onClick={() => setApproved((a) => a.filter((x) => x.id !== l.id))}>
+                  I sent it, clear this
                 </button>
               </div>
-            </div>
-          ))}
+            );
+          })}
           {requests.map((l) => {
             const st = byId.get(l.dancerId);
             const t = lessonTimes(l, zone, st);
+            const age = st ? (ageFrom(st.birthdate) ?? st.age) : null;
+            const price = settings.prices[String(l.lengthMin)];
+            const returning = lessons.some((o) => o.dancerId === l.dancerId && o.id !== l.id && o.status !== "cancelled");
+            const goal = l.requestNote || st?.wantsToWorkOn;
             return (
               <div key={l.id} className="need-request">
                 <div className="need-row-head">
-                  <span className="need-title">{st?.name ?? "New student"}</span>
+                  <span className="need-title">
+                    {st?.name ?? "New student"}
+                    {age ? `, ${age}` : ""}
+                  </span>
                   <span className="status-chip" style={{ background: STATUS_COLORS.requested.bg, color: STATUS_COLORS.requested.fg }}>
                     Requested
                   </span>
                 </div>
                 <span className="need-sub">
-                  {t.day}, {t.mine} your time{t.theirs !== "Same time zone" ? `, ${t.theirs} for them` : ""}. {l.lengthMin} min.
+                  {t.day}, <b>{t.mine}</b> your time{t.theirs !== "Same time zone" ? `, ${t.theirs} for them` : ""}.
+                  <br />
+                  <span className="faint">
+                    {l.lengthMin} min{price !== undefined ? `, $${price}` : ""}. {returning ? "Returning student." : "New student."}
+                  </span>
                 </span>
-                {l.requestNote && <span className="faint">Wants to work on: {l.requestNote}</span>}
+                {st && (
+                  <dl className="need-details">
+                    {st.parentName && (
+                      <>
+                        <dt>Parent</dt>
+                        <dd>{st.parentName}</dd>
+                      </>
+                    )}
+                    {st.email && (
+                      <>
+                        <dt>Email</dt>
+                        <dd className="need-email" title={st.email}>{st.email}</dd>
+                      </>
+                    )}
+                    {st.phone && (
+                      <>
+                        <dt>Phone</dt>
+                        <dd>{st.phone}</dd>
+                      </>
+                    )}
+                    <dt>Send link by</dt>
+                    <dd>
+                      <b>{CONTACT_LABEL[st.contactPref ?? "email"]}</b>
+                    </dd>
+                    {goal && (
+                      <>
+                        <dt>Work on</dt>
+                        <dd>{goal}</dd>
+                      </>
+                    )}
+                  </dl>
+                )}
                 <div className="need-actions">
                   <button className="btn-primary" disabled={busy === l.id} onClick={() => approve(l)}>
                     Approve
@@ -206,6 +290,11 @@ function LessonsHome({ data, firstName, onLesson, onStudent, onRefresh, onNotice
                   <button className="btn" disabled={busy === l.id} onClick={() => update(l, { status: "cancelled" }, "Couldn't decline the request.")}>
                     Decline
                   </button>
+                  {st && (
+                    <button className="text-btn need-open" onClick={() => onStudent(st)}>
+                      Open student
+                    </button>
+                  )}
                 </div>
               </div>
             );

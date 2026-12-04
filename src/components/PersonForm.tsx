@@ -4,7 +4,7 @@ import { Spinner } from "./Loading";
 import { useState } from "react";
 import { api } from "@/lib/client";
 import { localTimeZone, zoneOptions } from "@/lib/tz";
-import { LEVELS, STUDENT_STATUS, type Dancer, type Level, type StudentStatus } from "@/lib/types";
+import { CONTACT_LABEL, CONTACT_PREFS, LEVELS, STUDENT_STATUS, type ContactPref, type Dancer, type Level, type StudentStatus } from "@/lib/types";
 import Modal from "./Modal";
 import Switch from "./Switch";
 
@@ -32,6 +32,7 @@ export default function PersonForm({ kind, person, asStudent, lessons, onClose, 
     email: person?.email ?? "",
     parentName: person?.parentName ?? "",
     phone: person?.phone ?? "",
+    contactPref: (person?.contactPref ?? null) as ContactPref | null,
     timeZone: person?.timeZone ?? (asStudent ? localTimeZone() : ""),
     level: person?.level ?? null,
     wantsToWorkOn: person?.wantsToWorkOn ?? "",
@@ -158,6 +159,22 @@ export default function PersonForm({ kind, person, asStudent, lessons, onClose, 
                 {zoneOptions([student.timeZone]).map((z) => (
                   <option key={z.value} value={z.value}>
                     {z.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="field">
+              <label className="label" htmlFor="student-contact">Send links by</label>
+              <select
+                id="student-contact"
+                className="input"
+                value={student.contactPref ?? ""}
+                onChange={(e) => setS("contactPref", (e.target.value || null) as ContactPref | null)}
+              >
+                <option value="">Not set</option>
+                {CONTACT_PREFS.map((c) => (
+                  <option key={c} value={c}>
+                    {CONTACT_LABEL[c]}
                   </option>
                 ))}
               </select>

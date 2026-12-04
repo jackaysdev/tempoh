@@ -49,6 +49,9 @@ export const DEMO_LESSON_SETTINGS: LessonSettings = {
     { day: 5, start: "13:00", end: "18:00" },
     { day: 6, start: "09:00", end: "13:00" },
   ],
+  prices: { "30": 30, "45": 40, "60": 50 },
+  venmo: "sample-venmo",
+  paymentNote: "Pay once your lesson is confirmed. Put the dancer's name in the note.",
 };
 
 function seed(): DemoState {
@@ -58,6 +61,7 @@ function seed(): DemoState {
     email: null,
     parentName: null,
     phone: null,
+    contactPref: null,
     timeZone: null,
     level: null,
     wantsToWorkOn: "",

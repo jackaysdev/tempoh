@@ -6,7 +6,8 @@ import { DEMO_LESSON_SETTINGS } from "@/lib/store/demo";
 import { LESSON_COLUMNS, LESSON_SETTINGS_COLUMNS, lessonColumns, toLessonSettings } from "@/lib/store/supabase";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { isTimeZone } from "@/lib/tz";
-import { LEVELS, type LessonSettings } from "@/lib/types";
+import { CONTACT_PREFS, type LessonSettings } from "@/lib/types";
+import { currentUser } from "@/lib/supabase";
 import { emailOrNull } from "@/lib/validate";
 
 // The public booking page. Nobody is signed in here, so these routes read one teacher's
@@ -67,23 +68,33 @@ function slotsFor(settings: LessonSettings, busy: Busy[]) {
   return Object.fromEntries(settings.lengths.map((len) => [len, openSlots(settings, busy, len)]));
 }
 
+/** What the public page shows. Nothing private: no email, Zoom link or calendar. */
+function pageInfo(settings: LessonSettings, name: string | null) {
+  return {
+    name,
+    photo: settings.photo,
+    title: settings.bookingTitle,
+    description: settings.bookingDescription,
+    confirmWithin: settings.confirmWithin,
+    lengths: settings.lengths,
+    prices: settings.prices,
+    venmo: settings.venmo,
+    paymentNote: settings.paymentNote,
+    timeZone: settings.timeZone,
+  };
+}
+
 export async function GET(_req: Request, { params }: Ctx) {
   const slug = (await params).slug.toLowerCase();
   if (slug === "demo") {
-    return NextResponse.json({ name: "Jackie", demo: true, open: true, title: DEMO_LESSON_SETTINGS.bookingTitle, description: DEMO_LESSON_SETTINGS.bookingDescription, lengths: DEMO_LESSON_SETTINGS.lengths, timeZone: DEMO_LESSON_SETTINGS.timeZone, slots: slotsFor(DEMO_LESSON_SETTINGS, []) });
+    return NextResponse.json({ ...pageInfo(DEMO_LESSON_SETTINGS, "Jackie"), demo: true, open: true, slots: slotsFor(DEMO_LESSON_SETTINGS, []) });
   }
   const t = await teacher(slug);
   if (!t) return fail("This booking page doesn't exist.", 404);
-  if (!t.settings.bookingOpen) return NextResponse.json({ name: t.firstName, open: false });
-  return NextResponse.json({
-    name: t.firstName,
-    open: true,
-    title: t.settings.bookingTitle,
-    description: t.settings.bookingDescription,
-    lengths: t.settings.lengths,
-    timeZone: t.settings.timeZone,
-    slots: slotsFor(t.settings, await busyTimes(t)),
-  });
+  // The teacher looking at their own page gets a way back to tempoh.
+  const owner = (await currentUser())?.id === t.userId;
+  if (!t.settings.bookingOpen) return NextResponse.json({ name: t.firstName, open: false, owner });
+  return NextResponse.json({ ...pageInfo(t.settings, t.firstName), open: true, owner, slots: slotsFor(t.settings, await busyTimes(t)) });
 }
 
 export async function POST(req: Request, { params }: Ctx) {
@@ -105,7 +116,11 @@ export async function POST(req: Request, { params }: Ctx) {
   if (!email) return fail("Add an email so your lesson can be confirmed.");
   const ageNum = Math.round(Number(body.age));
   const age = Number.isFinite(ageNum) && ageNum >= 3 && ageNum <= 99 ? ageNum : null;
-  const level = (LEVELS as readonly string[]).includes(String(body.level)) ? (body.level as string) : null;
+  const parentName = text("parentName", 120) || null;
+  const phone = text("phone", 40) || null;
+  if (phone && !/^[0-9+()\-.\s]{7,40}$/.test(phone)) return fail("Check the phone number.");
+  const contactPref = (CONTACT_PREFS as readonly string[]).includes(String(body.contactPref)) ? (body.contactPref as string) : "email";
+  if (contactPref !== "email" && !phone) return fail("Add a phone number so the link can be texted.");
   const goal = text("goal", 1000);
   const zone = text("timeZone", 64);
   const lengthMin = Number(body.lengthMin);
@@ -139,7 +154,7 @@ export async function POST(req: Request, { params }: Ctx) {
   // The same email links to the student already on file; a new email makes a new private student.
   const { data: existing } = await t.db
     .from("dancers")
-    .select("id")
+    .select("id, parent_name, phone, age, time_zone")
     .eq("user_id", t.userId)
     .eq("email", email)
     .maybeSingle();
@@ -152,7 +167,19 @@ export async function POST(req: Request, { params }: Ctx) {
       .eq("status", "requested")
       .gte("starts_at", nowIso);
     if ((theirs ?? 0) >= 3) return fail("You already have 3 requests waiting. You'll hear back soon.", 429);
-    await t.db.from("dancers").update({ is_student: true }).eq("id", dancerId).eq("user_id", t.userId);
+    // New details fill in what's missing without overwriting what the teacher saved.
+    await t.db
+      .from("dancers")
+      .update({
+        is_student: true,
+        contact_pref: contactPref,
+        parent_name: existing?.parent_name ?? parentName,
+        phone: existing?.phone ?? phone,
+        age: existing?.age ?? age,
+        time_zone: existing?.time_zone ?? (zone && isTimeZone(zone) ? zone : null),
+      })
+      .eq("id", dancerId)
+      .eq("user_id", t.userId);
   } else {
     const { data: made, error } = await t.db
       .from("dancers")
@@ -161,7 +188,9 @@ export async function POST(req: Request, { params }: Ctx) {
         name,
         age,
         email,
-        level,
+        parent_name: parentName,
+        phone,
+        contact_pref: contactPref,
         wants_to_work_on: goal,
         time_zone: zone && isTimeZone(zone) ? zone : null,
         is_student: true,

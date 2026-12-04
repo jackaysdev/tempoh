@@ -5,7 +5,7 @@ import { useState } from "react";
 import { dancerAge } from "@/lib/derive";
 import { endOf, isBillable, lessonTimes, STATUS_COLORS, STATUS_LABEL } from "@/lib/lessons";
 import { sameClock, zoneName } from "@/lib/tz";
-import type { Dancer, Lesson, LessonSettings, StudentStatus } from "@/lib/types";
+import { CONTACT_LABEL, type Dancer, type Lesson, type LessonSettings, type StudentStatus } from "@/lib/types";
 
 interface Props {
   students: Dancer[];
@@ -63,6 +63,7 @@ function StudentPage({ student, lessons, settings, onBack, onEdit, onLesson, onN
     ["Email", student.email],
     ["Parent", student.parentName],
     ["Phone", student.phone],
+    ["Send links by", student.contactPref ? CONTACT_LABEL[student.contactPref] : null],
     ["Wants to work on", student.wantsToWorkOn || null],
     ["Health notes", student.healthNotes || null],
     ["Notes", student.studentNotes || null],

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { api } from "@/lib/client";
 import { zoneName } from "@/lib/tz";
 import { DEFAULT_BOOKING_DESCRIPTION, bookingTitle } from "@/lib/lessons";
-import { LESSON_LENGTHS, MAX_LENGTHS, MAX_LESSON, MIN_LESSON, isLessonLength, type LessonSettings, type OpenHours } from "@/lib/types";
+import { CONFIRM_LABEL, CONFIRM_WITHIN, LESSON_LENGTHS, MAX_LENGTHS, MAX_LESSON, MIN_LESSON, isLessonLength, type LessonSettings, type OpenHours } from "@/lib/types";
 import { Spinner } from "./Loading";
 import Switch from "./Switch";
 
@@ -75,6 +75,29 @@ export default function AvailabilityView({ settings, demo, name, onSaved, onTime
   };
   // Quick picks plus any other length you've added.
   const lengthChoices = [...new Set([...LESSON_LENGTHS, ...draft.lengths])].sort((a, b) => a - b);
+
+  /** Shrinks a photo in the browser so it stays small, then keeps it as a data: link. */
+  const pickPhoto = (file: File | undefined) => {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const side = 320;
+      const scale = Math.min(1, side / Math.min(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      set("photo", canvas.toDataURL("image/jpeg", 0.85));
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => setError("That photo didn't work. Try a JPEG or PNG.");
+    img.src = url;
+  };
 
   const save = async () => {
     setSaving(true);
@@ -171,6 +194,23 @@ export default function AvailabilityView({ settings, demo, name, onSaved, onTime
               />
             </div>
           </div>
+          <div className="avail-photo">
+            {/* eslint-disable-next-line @next/next/no-img-element -- a small data: photo */}
+            {draft.photo ? <img src={draft.photo} alt="Your photo" /> : <span className="avail-photo-empty" aria-hidden="true" />}
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span className="switch-name">Your photo</span>
+              <span className="switch-desc">Shows next to your name on the page.</span>
+            </span>
+            <label className="btn avail-photo-pick">
+              {draft.photo ? "Change" : "Add"}
+              <input type="file" accept="image/*" onChange={(e) => pickPhoto(e.target.files?.[0])} />
+            </label>
+            {draft.photo && (
+              <button type="button" className="text-btn" onClick={() => set("photo", null)}>
+                Remove
+              </button>
+            )}
+          </div>
           <div className="field">
             <label className="label" htmlFor="avail-title">Title</label>
             <input
@@ -195,12 +235,28 @@ export default function AvailabilityView({ settings, demo, name, onSaved, onTime
             />
             <p className="field-note">Leave either one empty to use the text shown in gray.</p>
           </div>
+          <div className="field">
+            <label className="label" htmlFor="avail-confirm">How fast you usually confirm</label>
+            <select
+              id="avail-confirm"
+              className="input"
+              value={draft.confirmWithin ?? ""}
+              onChange={(e) => set("confirmWithin", (e.target.value || null) as LessonSettings["confirmWithin"])}
+            >
+              {CONFIRM_WITHIN.map((c) => (
+                <option key={c} value={c}>
+                  {CONFIRM_LABEL[c].replace("Usually confirms w", "W")}
+                </option>
+              ))}
+              <option value="">Don&apos;t show</option>
+            </select>
+          </div>
           <button className="btn-primary" onClick={copy} disabled={!settings.bookingSlug || changed}>
             <IconCopy size={15} />
             {copied ? "Link copied" : "Copy booking link"}
           </button>
           {settings.bookingSlug && (
-            <a className="text-link" href={`/book/${settings.bookingSlug}`} target="_blank" rel="noopener noreferrer">
+            <a className="text-link" href={`/book/${settings.bookingSlug}`}>
               See your booking page
             </a>
           )}
@@ -246,6 +302,36 @@ export default function AvailabilityView({ settings, demo, name, onSaved, onTime
             </div>
             {otherError ? <p className="error">{otherError}</p> : <p className="field-note">Tap a length to offer it or take it away. Any length from 10 minutes to 4 hours.</p>}
           </div>
+          {draft.lengths.length > 0 && (
+            <div className="field">
+              <div className="label">Prices</div>
+              <div className="price-list">
+                {draft.lengths.map((m) => (
+                  <label key={m} className="price-row">
+                    <span>{m} min</span>
+                    <span className="price-input">
+                      <span aria-hidden="true">$</span>
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        min={0}
+                        max={10000}
+                        aria-label={`Price for ${m} minutes`}
+                        value={draft.prices[String(m)] ?? ""}
+                        onChange={(e) => {
+                          const next = { ...draft.prices };
+                          if (e.target.value === "") delete next[String(m)];
+                          else next[String(m)] = Number(e.target.value);
+                          set("prices", next);
+                        }}
+                      />
+                    </span>
+                  </label>
+                ))}
+              </div>
+              <p className="field-note">Leave one empty to not show a price for it.</p>
+            </div>
+          )}
           <div className="form-grid">
             <div className="field">
               <label className="label" htmlFor="avail-buffer">Buffer between lessons</label>
@@ -286,6 +372,35 @@ export default function AvailabilityView({ settings, demo, name, onSaved, onTime
                 </button>
               </p>
             </div>
+          </div>
+        </section>
+
+        <section className="tile avail-card" aria-label="How students pay">
+          <h2>How students pay</h2>
+          <div className="field">
+            <label className="label" htmlFor="avail-venmo">Venmo username</label>
+            <div className="slug-input">
+              <span>@</span>
+              <input
+                id="avail-venmo"
+                value={draft.venmo ?? ""}
+                autoComplete="off"
+                onChange={(e) => set("venmo", e.target.value.replace(/^@/, "").replace(/[^A-Za-z0-9_-]/g, "") || null)}
+              />
+            </div>
+          </div>
+          <div className="field">
+            <label className="label" htmlFor="avail-paynote">Payment note</label>
+            <textarea
+              id="avail-paynote"
+              className="input"
+              rows={2}
+              maxLength={300}
+              value={draft.paymentNote ?? ""}
+              placeholder="Pay once your lesson is confirmed. Put the dancer's name in the note."
+              onChange={(e) => set("paymentNote", e.target.value || null)}
+            />
+            <p className="field-note">Shows on the booking page and after a request is sent. tempoh doesn&apos;t take payments, it just tells students how.</p>
           </div>
         </section>
 

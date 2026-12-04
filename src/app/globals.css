@@ -6152,3 +6152,524 @@ button.home-card:hover {
 .other-length .input {
   width: 160px;
 }
+
+/* Booking page, redone */
+
+.book-owner {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 16px;
+  box-sizing: border-box;
+  background: var(--ink);
+  color: #fff;
+  font-size: 13px;
+}
+
+.book-owner a {
+  color: #fff;
+  font-weight: 600;
+}
+
+.book-owner-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px 0 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.book-owner-note {
+  flex: 1;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.book-owner-edit {
+  white-space: nowrap;
+}
+
+.book.book-wide {
+  max-width: 940px;
+}
+
+.book-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.book-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.book-who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.book-who > div {
+  display: flex;
+  flex-direction: column;
+  font-size: 15px;
+}
+
+.book-who .faint {
+  font-size: 12px;
+}
+
+.book-photo {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 15%;
+  background: var(--soft);
+  flex-shrink: 0;
+}
+
+.book-demo {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--soft);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.book-prices {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.book-prices > div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.book-prices b {
+  color: var(--ink);
+}
+
+.book-pay {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.book-pay b {
+  color: var(--ink);
+}
+
+.book-lengths {
+  border-radius: 20px;
+}
+
+.book-lengths button {
+  height: auto;
+  min-height: 46px;
+  padding: 6px 4px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+
+.book-lengths small {
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+.book-week-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.book-week-label {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.book-week-head label {
+  font-size: 12px;
+  color: var(--muted);
+  margin-right: 4px;
+}
+
+.book-week-head select {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  min-height: 32px;
+}
+
+.book-arrow {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.book-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.book-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.book-week button {
+  height: 58px;
+  border: 0;
+  border-radius: 14px;
+  padding: 0;
+  background: var(--soft);
+  color: var(--ink);
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.3s var(--ease),
+    color 0.3s var(--ease);
+}
+
+.book-week button b {
+  font-size: 17px;
+}
+
+.book-week button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.book-week button:disabled {
+  background: transparent;
+  color: #c4c4cb;
+  cursor: default;
+}
+
+.book-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.book-group-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.book-summary {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.book-summary > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.book-summary-price {
+  font-size: 16px;
+}
+
+.book-name-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 90px;
+  gap: 10px;
+}
+
+.book-optional {
+  color: #9b9ba3;
+  font-weight: 400;
+}
+
+.book-contact button {
+  min-height: 40px;
+  font-size: 13px;
+}
+
+.book-contact button[aria-checked="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.book-sent-note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.book-paying {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.book-paying > b {
+  color: var(--ink);
+}
+
+.book-cal {
+  align-self: stretch;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+@media (min-width: 900px) {
+  .book-layout {
+    grid-template-columns: 320px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .book-about {
+    position: sticky;
+    top: 68px;
+  }
+
+  .book-prices {
+    display: flex;
+  }
+
+  .book-week button {
+    height: 62px;
+  }
+}
+
+@media (max-width: 640px) {
+  .book-owner-note {
+    display: none;
+  }
+
+  .book-owner {
+    justify-content: space-between;
+  }
+
+  .book-week-head {
+    flex-wrap: wrap;
+  }
+
+  .book-week-head label {
+    order: 5;
+    width: 100%;
+    margin: -2px 0 0;
+  }
+}
+
+/* Availability: photo and prices */
+
+.avail-photo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avail-photo img,
+.avail-photo-empty {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 15%;
+  background: var(--soft);
+  flex-shrink: 0;
+}
+
+.avail-photo-pick {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.avail-photo-pick input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.price-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.price-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 14px;
+  border-radius: 16px;
+  background: var(--soft);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.price-row > span:first-child {
+  flex: 1;
+}
+
+.price-input {
+  display: flex;
+  align-items: center;
+  width: 96px;
+  height: 40px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.price-input input {
+  width: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  color: var(--ink);
+  padding-left: 4px;
+}
+
+/* Requests on Home */
+
+.need-request {
+  padding: 16px;
+  gap: 10px;
+  border-radius: 20px;
+}
+
+.need-title {
+  font-size: 15px;
+}
+
+.need-details {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 14px;
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-strong);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.need-details dt {
+  color: var(--muted);
+}
+
+.need-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.need-details .need-email {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.need-open {
+  margin-left: auto;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.need-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.need-message {
+  white-space: pre-wrap;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--tile);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.need-send {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.need-send .btn,
+.need-send .btn-primary {
+  min-height: 44px;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
+}
+
+.need-send .btn {
+  background: var(--tile);
+}
+
+.need-clear {
+  align-self: center;
+  min-height: 36px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.nowrap {
+  white-space: nowrap;
+}

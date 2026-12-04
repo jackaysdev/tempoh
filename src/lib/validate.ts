@@ -9,6 +9,8 @@ import {
   type Settings,
   type DanceInput,
   type DancerInput,
+  CONFIRM_WITHIN,
+  CONTACT_PREFS,
   MAX_LENGTHS,
   isLessonLength,
   LESSON_PAYMENT,
@@ -116,6 +118,7 @@ export function parseDancer(body: Body): DancerInput {
     email: emailOrNull(body.email),
     parentName: textOrNull(body.parentName),
     phone: textOrNull(body.phone, 40),
+    contactPref: oneOf(body.contactPref, CONTACT_PREFS),
     timeZone: zone && isTimeZone(zone) ? zone : null,
     level: oneOf(body.level, LEVELS),
     wantsToWorkOn: longText(body.wantsToWorkOn, 2000),
@@ -191,6 +194,11 @@ export function parseLessonSettings(body: Body): LessonSettings {
     minNoticeHours: int(body.minNoticeHours, 0, 168, 24),
     bookingTitle: words(body.bookingTitle, 80, "title"),
     bookingDescription: words(body.bookingDescription, 500, "description"),
+    photo: photoOrNull(body.photo),
+    prices: pricesFor(body.prices, lengths),
+    venmo: venmoOrNull(body.venmo),
+    paymentNote: words(body.paymentNote, 300, "payment note"),
+    confirmWithin: oneOf(body.confirmWithin, CONFIRM_WITHIN),
   };
 }
 
@@ -231,4 +239,34 @@ export function parseSettings(body: Body): Settings {
     order: sectionOrder(Array.isArray(body.order) ? body.order : []),
   };
   return settings;
+}
+
+/** A small photo saved as a data: link. The browser shrinks it before sending. */
+function photoOrNull(v: unknown) {
+  const p = str(v);
+  if (!p) return null;
+  if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(p)) throw new Error("That photo didn't work. Try a JPEG or PNG.");
+  if (p.length > 200000) throw new Error("That photo is too big. Try a smaller one.");
+  return p;
+}
+
+/** Whole-dollar prices for the lengths you offer. Empty means no price shown. */
+function pricesFor(v: unknown, lengths: number[]) {
+  const raw = v && typeof v === "object" ? (v as Record<string, unknown>) : {};
+  const out: Record<string, number> = {};
+  for (const m of lengths) {
+    const val = raw[String(m)];
+    if (val === null || val === undefined || val === "") continue;
+    const n = Number(val);
+    if (!Number.isFinite(n) || n < 0 || n > 10000) throw new Error(`Check the price for ${m} min`);
+    out[String(m)] = Math.round(n);
+  }
+  return out;
+}
+
+function venmoOrNull(v: unknown) {
+  const u = str(v).replace(/^@/, "");
+  if (!u) return null;
+  if (!/^[A-Za-z0-9_-]{1,30}$/.test(u)) throw new Error("A Venmo username uses letters, numbers, dashes and underscores");
+  return u;
 }

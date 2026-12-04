@@ -46,6 +46,7 @@ export interface DancerRow {
   is_student: boolean;
   email: string | null;
   parent_name: string | null;
+  contact_pref: Dancer["contactPref"];
   phone: string | null;
   time_zone: string | null;
   level: Dancer["level"];
@@ -81,6 +82,11 @@ interface LessonSettingsRow {
   min_notice_hours: number;
   booking_title: string | null;
   booking_description: string | null;
+  photo: string | null;
+  prices: Record<string, number> | null;
+  venmo: string | null;
+  payment_note: string | null;
+  confirm_within: LessonSettings["confirmWithin"];
 }
 interface ComboRow {
   id: string;
@@ -167,7 +173,7 @@ function danceColumns(input: DanceInput) {
 }
 
 export const DANCER_COLUMNS =
-  "id, name, birthdate, age, is_student, email, parent_name, phone, time_zone, level, wants_to_work_on, health_notes, student_status, student_notes";
+  "id, name, birthdate, age, is_student, email, parent_name, phone, contact_pref, time_zone, level, wants_to_work_on, health_notes, student_status, student_notes";
 
 export const toDancer = (row: DancerRow): Dancer => ({
   id: row.id,
@@ -177,6 +183,7 @@ export const toDancer = (row: DancerRow): Dancer => ({
   isStudent: row.is_student,
   email: row.email,
   parentName: row.parent_name,
+  contactPref: row.contact_pref ?? null,
   phone: row.phone,
   timeZone: row.time_zone,
   level: row.level,
@@ -194,6 +201,7 @@ export const dancerColumns = (input: DancerInput) => ({
   is_student: input.isStudent,
   email: input.email,
   parent_name: input.parentName,
+  contact_pref: input.contactPref,
   phone: input.phone,
   time_zone: input.timeZone,
   level: input.level,
@@ -238,7 +246,7 @@ export const lessonColumns = (input: LessonInput) => ({
 });
 
 export const LESSON_SETTINGS_COLUMNS =
-  "time_zone, default_zoom_url, booking_slug, booking_open, weekly_hours, lengths, buffer_min, book_ahead_days, min_notice_hours, booking_title, booking_description";
+  "time_zone, default_zoom_url, booking_slug, booking_open, weekly_hours, lengths, buffer_min, book_ahead_days, min_notice_hours, booking_title, booking_description, photo, prices, venmo, payment_note, confirm_within";
 
 export const toLessonSettings = (row: LessonSettingsRow | null): LessonSettings =>
   row
@@ -254,6 +262,11 @@ export const toLessonSettings = (row: LessonSettingsRow | null): LessonSettings 
         minNoticeHours: row.min_notice_hours,
         bookingTitle: row.booking_title ?? null,
         bookingDescription: row.booking_description ?? null,
+        photo: row.photo ?? null,
+        prices: row.prices && typeof row.prices === "object" ? row.prices : {},
+        venmo: row.venmo ?? null,
+        paymentNote: row.payment_note ?? null,
+        confirmWithin: row.confirm_within ?? null,
       }
     : { ...DEFAULT_LESSON_SETTINGS };
 
@@ -427,6 +440,11 @@ export function createSupabaseStore({ sb, id: userId }: SignedInUser): Store {
         min_notice_hours: next.minNoticeHours,
         booking_title: next.bookingTitle,
         booking_description: next.bookingDescription,
+        photo: next.photo,
+        prices: next.prices,
+        venmo: next.venmo,
+        payment_note: next.paymentNote,
+        confirm_within: next.confirmWithin,
       };
       const saved = must(
         await sb.from("lesson_settings").upsert(row).select(LESSON_SETTINGS_COLUMNS).single(),
