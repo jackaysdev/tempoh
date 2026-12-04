@@ -6139,3 +6139,16 @@ button.home-card:hover {
     justify-content: center;
   }
 }
+
+/* Any lesson length */
+
+.other-length {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.other-length .input {
+  width: 160px;
+}

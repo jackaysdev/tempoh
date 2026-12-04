@@ -5,7 +5,9 @@ import { api } from "@/lib/client";
 import { STATUS_COLORS, STATUS_LABEL } from "@/lib/lessons";
 import { dayIn, sameClock, timeIn, zoneName, zoneParts, zonedToUtc } from "@/lib/tz";
 import {
-  LESSON_LENGTHS,
+  MAX_LESSON,
+  MIN_LESSON,
+  isLessonLength,
   LESSON_PAYMENT,
   LESSON_STATUS,
   type Dancer,
@@ -145,11 +147,28 @@ export default function LessonForm({ lesson, students, settings, studentId, onCl
         <div className="field">
           <div className="label">Length</div>
           <div className="choices" role="group" aria-label="Length">
-            {LESSON_LENGTHS.map((m) => (
-              <button key={m} type="button" className="choice" aria-pressed={form.lengthMin === m} onClick={() => set("lengthMin", m)}>
-                {m} min
-              </button>
-            ))}
+            {[...new Set([...settings.lengths, ...(lesson ? [lesson.lengthMin] : []), form.lengthMin])]
+              .filter(isLessonLength)
+              .sort((x, y) => x - y)
+              .map((m) => (
+                <button key={m} type="button" className="choice" aria-pressed={form.lengthMin === m} onClick={() => set("lengthMin", m)}>
+                  {m} min
+                </button>
+              ))}
+          </div>
+          <div className="other-length">
+            <input
+              className="input"
+              type="number"
+              inputMode="numeric"
+              min={MIN_LESSON}
+              max={MAX_LESSON}
+              step={5}
+              value={form.lengthMin || ""}
+              aria-label="Length in minutes"
+              onChange={(e) => set("lengthMin", Number(e.target.value))}
+            />
+            <span className="faint">min</span>
           </div>
         </div>
         <div className="field">

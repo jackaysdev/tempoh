@@ -9,7 +9,8 @@ import {
   type Settings,
   type DanceInput,
   type DancerInput,
-  LESSON_LENGTHS,
+  MAX_LENGTHS,
+  isLessonLength,
   LESSON_PAYMENT,
   LESSON_STATUS,
   LEVELS,
@@ -129,7 +130,8 @@ export function parseLesson(body: Body): LessonInput {
   if (!dancerId) throw new Error("Pick a student");
   const start = new Date(str(body.startsAt));
   if (Number.isNaN(start.getTime())) throw new Error("Pick a date and time");
-  const lengthMin = (LESSON_LENGTHS as readonly number[]).includes(Number(body.lengthMin)) ? Number(body.lengthMin) : 45;
+  const lengthMin = Number(body.lengthMin);
+  if (!isLessonLength(lengthMin)) throw new Error("Pick a length from 10 minutes to 4 hours");
   return {
     dancerId,
     startsAt: start.toISOString(),
@@ -163,8 +165,14 @@ export function parseLessonSettings(body: Body): LessonSettings {
     .slice(0, 50);
   const lengths = (Array.isArray(body.lengths) ? body.lengths : [])
     .map(Number)
-    .filter((n) => (LESSON_LENGTHS as readonly number[]).includes(n));
+    .filter(isLessonLength);
   if (lengths.length === 0) throw new Error("Offer at least one lesson length");
+  if (new Set(lengths).size > MAX_LENGTHS) throw new Error(`Offer up to ${MAX_LENGTHS} lesson lengths`);
+  const words = (v: unknown, max: number, what: string) => {
+    const t = str(v).replace(/\s+/g, " ").trim();
+    if (t.length > max) throw new Error(`Keep your ${what} to ${max} characters`);
+    return t || null;
+  };
   const int = (v: unknown, min: number, max: number, fallback: number) => {
     const n = Math.round(Number(v));
     return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
@@ -181,6 +189,8 @@ export function parseLessonSettings(body: Body): LessonSettings {
     bufferMin: int(body.bufferMin, 0, 120, 15),
     bookAheadDays: int(body.bookAheadDays, 1, 120, 28),
     minNoticeHours: int(body.minNoticeHours, 0, 168, 24),
+    bookingTitle: words(body.bookingTitle, 80, "title"),
+    bookingDescription: words(body.bookingDescription, 500, "description"),
   };
 }
 

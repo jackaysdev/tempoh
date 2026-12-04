@@ -4,13 +4,16 @@ import { IconCopy, IconPlus, IconX } from "@tabler/icons-react";
 import { useState } from "react";
 import { api } from "@/lib/client";
 import { zoneName } from "@/lib/tz";
-import { LESSON_LENGTHS, type LessonSettings, type OpenHours } from "@/lib/types";
+import { DEFAULT_BOOKING_DESCRIPTION, bookingTitle } from "@/lib/lessons";
+import { LESSON_LENGTHS, MAX_LENGTHS, MAX_LESSON, MIN_LESSON, isLessonLength, type LessonSettings, type OpenHours } from "@/lib/types";
 import { Spinner } from "./Loading";
 import Switch from "./Switch";
 
 interface Props {
   settings: LessonSettings;
   demo: boolean;
+  /** The teacher's first name, for the default booking page title. */
+  name: string;
   onSaved: (settings: LessonSettings) => void;
   /** Opens Settings, You, where the time zone is set. */
   onTimeZone: () => void;
@@ -26,12 +29,14 @@ const NOTICE = [2, 12, 24, 48];
 export const bookingUrl = (slug: string) =>
   `${typeof window === "undefined" ? "https://hellotempoh.vercel.app" : window.location.origin}/book/${slug}`;
 
-export default function AvailabilityView({ settings, demo, onSaved, onTimeZone }: Props) {
+export default function AvailabilityView({ settings, demo, name, onSaved, onTimeZone }: Props) {
   const [draft, setDraft] = useState<LessonSettings>(settings);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [other, setOther] = useState("");
+  const [otherError, setOtherError] = useState("");
   const set = <K extends keyof LessonSettings>(key: K, value: LessonSettings[K]) => {
     setDraft((d) => ({ ...d, [key]: value }));
     setSaved(false);
@@ -56,8 +61,20 @@ export default function AvailabilityView({ settings, demo, onSaved, onTimeZone }
     const end = `${String(Math.min(23, h + 2)).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
     setHours([...draft.weeklyHours, { day, start, end: end > start ? end : "23:59" }]);
   };
-  const toggleLength = (m: number) =>
-    set("lengths", draft.lengths.includes(m) ? draft.lengths.filter((x) => x !== m) : [...draft.lengths, m].sort((a, b) => a - b));
+  const toggleLength = (m: number) => {
+    setOtherError("");
+    if (draft.lengths.includes(m)) return set("lengths", draft.lengths.filter((x) => x !== m));
+    if (draft.lengths.length >= MAX_LENGTHS) return setOtherError(`You can offer up to ${MAX_LENGTHS} lengths.`);
+    set("lengths", [...draft.lengths, m].sort((a, b) => a - b));
+  };
+  const addOther = () => {
+    const m = Number(other);
+    if (!isLessonLength(m)) return setOtherError(`Use whole minutes from ${MIN_LESSON} to ${MAX_LESSON}.`);
+    setOther("");
+    if (!draft.lengths.includes(m)) toggleLength(m);
+  };
+  // Quick picks plus any other length you've added.
+  const lengthChoices = [...new Set([...LESSON_LENGTHS, ...draft.lengths])].sort((a, b) => a - b);
 
   const save = async () => {
     setSaving(true);
@@ -154,6 +171,30 @@ export default function AvailabilityView({ settings, demo, onSaved, onTimeZone }
               />
             </div>
           </div>
+          <div className="field">
+            <label className="label" htmlFor="avail-title">Title</label>
+            <input
+              id="avail-title"
+              className="input"
+              maxLength={80}
+              value={draft.bookingTitle ?? ""}
+              placeholder={bookingTitle(name || null)}
+              onChange={(e) => set("bookingTitle", e.target.value || null)}
+            />
+          </div>
+          <div className="field">
+            <label className="label" htmlFor="avail-desc">Description</label>
+            <textarea
+              id="avail-desc"
+              className="input"
+              rows={3}
+              maxLength={500}
+              value={draft.bookingDescription ?? ""}
+              placeholder={DEFAULT_BOOKING_DESCRIPTION}
+              onChange={(e) => set("bookingDescription", e.target.value || null)}
+            />
+            <p className="field-note">Leave either one empty to use the text shown in gray.</p>
+          </div>
           <button className="btn-primary" onClick={copy} disabled={!settings.bookingSlug || changed}>
             <IconCopy size={15} />
             {copied ? "Link copied" : "Copy booking link"}
@@ -170,12 +211,40 @@ export default function AvailabilityView({ settings, demo, onSaved, onTimeZone }
           <div className="field">
             <div className="label">Lesson lengths you offer</div>
             <div className="choices" role="group" aria-label="Lesson lengths">
-              {LESSON_LENGTHS.map((m) => (
+              {lengthChoices.map((m) => (
                 <button key={m} type="button" className="choice" aria-pressed={draft.lengths.includes(m)} onClick={() => toggleLength(m)}>
                   {m} min
                 </button>
               ))}
             </div>
+            <div className="other-length">
+              <input
+                className="input"
+                type="number"
+                inputMode="numeric"
+                min={MIN_LESSON}
+                max={MAX_LESSON}
+                step={5}
+                value={other}
+                placeholder="Other length"
+                aria-label="Other length in minutes"
+                onChange={(e) => {
+                  setOther(e.target.value);
+                  setOtherError("");
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    addOther();
+                  }
+                }}
+              />
+              <span className="faint">min</span>
+              <button type="button" className="btn" onClick={addOther} disabled={!other}>
+                Add
+              </button>
+            </div>
+            {otherError ? <p className="error">{otherError}</p> : <p className="field-note">Tap a length to offer it or take it away. Any length from 10 minutes to 4 hours.</p>}
           </div>
           <div className="form-grid">
             <div className="field">

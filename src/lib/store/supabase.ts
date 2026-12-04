@@ -79,6 +79,8 @@ interface LessonSettingsRow {
   buffer_min: number;
   book_ahead_days: number;
   min_notice_hours: number;
+  booking_title: string | null;
+  booking_description: string | null;
 }
 interface ComboRow {
   id: string;
@@ -236,7 +238,7 @@ export const lessonColumns = (input: LessonInput) => ({
 });
 
 export const LESSON_SETTINGS_COLUMNS =
-  "time_zone, default_zoom_url, booking_slug, booking_open, weekly_hours, lengths, buffer_min, book_ahead_days, min_notice_hours";
+  "time_zone, default_zoom_url, booking_slug, booking_open, weekly_hours, lengths, buffer_min, book_ahead_days, min_notice_hours, booking_title, booking_description";
 
 export const toLessonSettings = (row: LessonSettingsRow | null): LessonSettings =>
   row
@@ -250,6 +252,8 @@ export const toLessonSettings = (row: LessonSettingsRow | null): LessonSettings 
         bufferMin: row.buffer_min,
         bookAheadDays: row.book_ahead_days,
         minNoticeHours: row.min_notice_hours,
+        bookingTitle: row.booking_title ?? null,
+        bookingDescription: row.booking_description ?? null,
       }
     : { ...DEFAULT_LESSON_SETTINGS };
 
@@ -421,6 +425,8 @@ export function createSupabaseStore({ sb, id: userId }: SignedInUser): Store {
         buffer_min: next.bufferMin,
         book_ahead_days: next.bookAheadDays,
         min_notice_hours: next.minNoticeHours,
+        booking_title: next.bookingTitle,
+        booking_description: next.bookingDescription,
       };
       const saved = must(
         await sb.from("lesson_settings").upsert(row).select(LESSON_SETTINGS_COLUMNS).single(),

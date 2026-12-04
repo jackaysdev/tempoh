@@ -573,6 +573,7 @@ export default function App() {
         <AvailabilityView
           settings={lessonSettings}
           demo={data.mode === "demo"}
+          name={firstName}
           onSaved={(next) => setData((d) => d && { ...d, lessonSettings: next })}
           onTimeZone={() => {
             setSettingsStart("you");

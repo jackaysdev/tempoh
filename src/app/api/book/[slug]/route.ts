@@ -3,7 +3,7 @@ import { openSlots, type Busy } from "@/lib/booking";
 import { calendarEvents } from "@/lib/calendar";
 import { decrypt } from "@/lib/secrets";
 import { DEMO_LESSON_SETTINGS } from "@/lib/store/demo";
-import { LESSON_COLUMNS, lessonColumns, toLessonSettings } from "@/lib/store/supabase";
+import { LESSON_COLUMNS, LESSON_SETTINGS_COLUMNS, lessonColumns, toLessonSettings } from "@/lib/store/supabase";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { isTimeZone } from "@/lib/tz";
 import { LEVELS, type LessonSettings } from "@/lib/types";
@@ -23,7 +23,7 @@ async function teacher(slug: string) {
   if (!db || !SLUG.test(slug) || slug === "demo") return null;
   const { data } = await db
     .from("lesson_settings")
-    .select("user_id, time_zone, default_zoom_url, booking_slug, booking_open, weekly_hours, lengths, buffer_min, book_ahead_days, min_notice_hours")
+    .select(`user_id, ${LESSON_SETTINGS_COLUMNS}`)
     .eq("booking_slug", slug)
     .maybeSingle();
   if (!data) return null;
@@ -70,7 +70,7 @@ function slotsFor(settings: LessonSettings, busy: Busy[]) {
 export async function GET(_req: Request, { params }: Ctx) {
   const slug = (await params).slug.toLowerCase();
   if (slug === "demo") {
-    return NextResponse.json({ name: "Jackie", demo: true, open: true, lengths: DEMO_LESSON_SETTINGS.lengths, timeZone: DEMO_LESSON_SETTINGS.timeZone, slots: slotsFor(DEMO_LESSON_SETTINGS, []) });
+    return NextResponse.json({ name: "Jackie", demo: true, open: true, title: DEMO_LESSON_SETTINGS.bookingTitle, description: DEMO_LESSON_SETTINGS.bookingDescription, lengths: DEMO_LESSON_SETTINGS.lengths, timeZone: DEMO_LESSON_SETTINGS.timeZone, slots: slotsFor(DEMO_LESSON_SETTINGS, []) });
   }
   const t = await teacher(slug);
   if (!t) return fail("This booking page doesn't exist.", 404);
@@ -78,6 +78,8 @@ export async function GET(_req: Request, { params }: Ctx) {
   return NextResponse.json({
     name: t.firstName,
     open: true,
+    title: t.settings.bookingTitle,
+    description: t.settings.bookingDescription,
     lengths: t.settings.lengths,
     timeZone: t.settings.timeZone,
     slots: slotsFor(t.settings, await busyTimes(t)),

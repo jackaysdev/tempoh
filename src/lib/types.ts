@@ -97,7 +97,13 @@ export type ClassInput = Omit<ClassItem, "id">;
 export const LESSON_STATUS = ["requested", "scheduled", "done", "cancelled", "no_show"] as const;
 export type LessonStatus = (typeof LESSON_STATUS)[number];
 
+/** Quick picks for lesson lengths. Any length from 10 minutes to 4 hours works. */
 export const LESSON_LENGTHS = [30, 45, 60] as const;
+export const MIN_LESSON = 10;
+export const MAX_LESSON = 240;
+/** Up to this many lengths can be offered on the booking page. */
+export const MAX_LENGTHS = 8;
+export const isLessonLength = (n: number) => Number.isInteger(n) && n >= MIN_LESSON && n <= MAX_LESSON;
 
 /** Private lessons are paid by these; solos also take checks. */
 export const LESSON_PAYMENT = ["Venmo", "Zelle", "Cash", "Card"] as const;
@@ -145,6 +151,9 @@ export interface LessonSettings {
   bufferMin: number;
   bookAheadDays: number;
   minNoticeHours: number;
+  /** The booking page's title and description. Null shows the default text. */
+  bookingTitle: string | null;
+  bookingDescription: string | null;
 }
 
 export const DEFAULT_LESSON_SETTINGS: LessonSettings = {
@@ -157,6 +166,8 @@ export const DEFAULT_LESSON_SETTINGS: LessonSettings = {
   bufferMin: 15,
   bookAheadDays: 28,
   minNoticeHours: 24,
+  bookingTitle: null,
+  bookingDescription: null,
 };
 
 export const SECTION_KEYS = ["dances", "combos", "lessons"] as const;

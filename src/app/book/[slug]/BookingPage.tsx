@@ -6,13 +6,14 @@ import { useEffect, useMemo, useState } from "react";
 import LogoMark from "@/components/LogoMark";
 import { Spinner } from "@/components/Loading";
 import { dayIn, localTimeZone, timeIn, zoneName, zoneOptions, zoneParts } from "@/lib/tz";
+import { DEFAULT_BOOKING_DESCRIPTION, bookingTitle } from "@/lib/lessons";
 import { LEVELS } from "@/lib/types";
 
 type Page =
   | { state: "loading" }
   | { state: "missing"; message: string }
   | { state: "closed"; name: string | null }
-  | { state: "open"; name: string | null; demo: boolean; lengths: number[]; slots: Record<string, string[]> };
+  | { state: "open"; name: string | null; title: string | null; description: string | null; demo: boolean; lengths: number[]; slots: Record<string, string[]> };
 
 type Step = "pick" | "details" | "sent";
 
@@ -35,7 +36,7 @@ export default function BookingPage() {
         const body = await r.json().catch(() => ({}));
         if (!r.ok) return setPage({ state: "missing", message: body.error ?? "This booking page doesn't exist." });
         if (!body.open) return setPage({ state: "closed", name: body.name ?? null });
-        setPage({ state: "open", name: body.name ?? null, demo: !!body.demo, lengths: body.lengths, slots: body.slots });
+        setPage({ state: "open", name: body.name ?? null, title: body.title ?? null, description: body.description ?? null, demo: !!body.demo, lengths: body.lengths, slots: body.slots });
         setLength((l) => (l && body.lengths.includes(l) ? l : body.lengths.includes(45) ? 45 : body.lengths[0]));
       })
       .catch(() => setPage({ state: "missing", message: "Can't reach tempoh. Check your connection and try again." }));
@@ -132,8 +133,8 @@ export default function BookingPage() {
         <>
           <section className="tile book-card">
             <div>
-              <h1>Private stretch lesson{teacher ? ` with ${teacher}` : ""}</h1>
-              <p className="book-sub">One on one over Zoom. Flexibility and stretch technique for dancers.</p>
+              <h1>{page.title ?? bookingTitle(teacher)}</h1>
+              <p className="book-sub">{page.description ?? DEFAULT_BOOKING_DESCRIPTION}</p>
               {page.demo && <p className="book-demo">This is a sample page. Requests here aren&apos;t saved.</p>}
             </div>
 

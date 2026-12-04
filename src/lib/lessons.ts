@@ -71,3 +71,7 @@ export function confirmationText(l: Lesson, student: Dancer | undefined, myZone:
   ];
   return lines.filter(Boolean).join("\n\n");
 }
+
+/** The booking page's title and description when the teacher hasn't written their own. */
+export const bookingTitle = (name: string | null) => `Private stretch lesson${name ? ` with ${name}` : ""}`;
+export const DEFAULT_BOOKING_DESCRIPTION = "One on one over Zoom. Flexibility and stretch technique for dancers.";

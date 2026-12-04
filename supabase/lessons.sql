@@ -44,10 +44,13 @@ create table if not exists public.lesson_settings (
   weekly_hours jsonb not null default '[]' check (jsonb_typeof(weekly_hours) = 'array'),
   -- Lesson lengths offered on the booking page.
   lengths integer[] not null default '{30,45,60}'
-    check (cardinality(lengths) > 0 and lengths <@ array[30, 45, 60]),
+    check (cardinality(lengths) between 1 and 8 and 10 <= all(lengths) and 240 >= all(lengths)),
   buffer_min integer not null default 15 check (buffer_min between 0 and 120),
   book_ahead_days integer not null default 28 check (book_ahead_days between 1 and 120),
   min_notice_hours integer not null default 24 check (min_notice_hours between 0 and 168),
+  -- Your own booking page title and description; empty means the default text.
+  booking_title text check (booking_title is null or char_length(booking_title) <= 80),
+  booking_description text check (booking_description is null or char_length(booking_description) <= 500),
   created_at timestamptz not null default now()
 );
 
@@ -57,7 +60,7 @@ create table if not exists public.lessons (
   user_id uuid not null default auth.uid() references auth.users on delete cascade,
   dancer_id uuid not null,
   starts_at timestamptz not null,
-  length_min integer not null check (length_min in (30, 45, 60)),
+  length_min integer not null check (length_min between 10 and 240),
   -- Saved by the app as starts_at plus the length, so overlaps can be checked.
   ends_at timestamptz not null,
   zoom_url text,
