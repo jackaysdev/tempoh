@@ -343,9 +343,7 @@ export function createSupabaseStore({ sb, id: userId }: SignedInUser): Store {
         settings.combos ? sb.from("combos").select(COMBO_COLUMNS).order("created_at") : none,
         settings.combos ? sb.from("classes").select("id, name").order("created_at") : none,
         settings.lessons ? sb.from("lessons").select(LESSON_COLUMNS).order("starts_at") : none,
-        settings.lessons
-          ? sb.from("lesson_settings").select(LESSON_SETTINGS_COLUMNS).maybeSingle()
-          : Promise.resolve({ data: null, error: null }),
+        sb.from("lesson_settings").select(LESSON_SETTINGS_COLUMNS).maybeSingle(),
       ]);
       const byDance = new Map<string, string[]>();
       for (const l of must(links, "load the dancers") as LinkRow[]) {

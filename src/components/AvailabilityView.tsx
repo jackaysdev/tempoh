@@ -3,7 +3,7 @@
 import { IconCopy, IconPlus, IconX } from "@tabler/icons-react";
 import { useState } from "react";
 import { api } from "@/lib/client";
-import { zoneOptions } from "@/lib/tz";
+import { zoneName } from "@/lib/tz";
 import { LESSON_LENGTHS, type LessonSettings, type OpenHours } from "@/lib/types";
 import { Spinner } from "./Loading";
 import Switch from "./Switch";
@@ -12,6 +12,8 @@ interface Props {
   settings: LessonSettings;
   demo: boolean;
   onSaved: (settings: LessonSettings) => void;
+  /** Opens Settings, You, where the time zone is set. */
+  onTimeZone: () => void;
 }
 
 // Monday first, the way a teaching week reads.
@@ -24,7 +26,7 @@ const NOTICE = [2, 12, 24, 48];
 export const bookingUrl = (slug: string) =>
   `${typeof window === "undefined" ? "https://hellotempoh.vercel.app" : window.location.origin}/book/${slug}`;
 
-export default function AvailabilityView({ settings, demo, onSaved }: Props) {
+export default function AvailabilityView({ settings, demo, onSaved, onTimeZone }: Props) {
   const [draft, setDraft] = useState<LessonSettings>(settings);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -207,14 +209,13 @@ export default function AvailabilityView({ settings, demo, onSaved }: Props) {
               </select>
             </div>
             <div className="field">
-              <label className="label" htmlFor="avail-zone">Your time zone</label>
-              <select id="avail-zone" className="input" value={draft.timeZone} onChange={(e) => set("timeZone", e.target.value)}>
-                {zoneOptions([draft.timeZone]).map((z) => (
-                  <option key={z.value} value={z.value}>
-                    {z.label}
-                  </option>
-                ))}
-              </select>
+              <span className="label">Your time zone</span>
+              <p className="zone-note">
+                {zoneName(draft.timeZone)}.{" "}
+                <button type="button" className="text-link" onClick={onTimeZone}>
+                  Change in Settings
+                </button>
+              </p>
             </div>
           </div>
         </section>

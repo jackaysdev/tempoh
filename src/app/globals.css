@@ -5853,3 +5853,289 @@ button.home-card:hover {
 .next-actions {
   margin-top: 4px;
 }
+
+/* Settings page */
+
+.settings-page {
+  margin-top: 22px;
+}
+
+.settings-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 4px 20px;
+}
+
+.settings-head > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.settings-head h1 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.6px;
+}
+
+.settings-head p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.save-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.save-state.error {
+  color: var(--danger);
+  max-width: 360px;
+}
+
+.settings-body {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px;
+  position: sticky;
+  top: 16px;
+}
+
+.settings-nav button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.4s var(--ease);
+}
+
+.settings-nav button:hover {
+  background: var(--soft);
+}
+
+.settings-nav button[aria-current="page"] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.settings-nav-name {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.settings-nav-hint {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 120px;
+}
+
+.settings-nav button[aria-current="page"] .settings-nav-hint {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.settings-nav-go {
+  display: none;
+  color: #9b9ba3;
+}
+
+.settings-panel {
+  padding: 28px;
+  min-height: 420px;
+}
+
+.settings-back {
+  display: none;
+}
+
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 620px;
+}
+
+.settings-group h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+
+.settings-sub {
+  margin: -6px 0 6px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.settings-group .field {
+  margin-top: 0;
+}
+
+.settings-group .switch-row {
+  cursor: default;
+}
+
+.settings-cta {
+  align-self: flex-start;
+}
+
+.account-email {
+  word-break: break-all;
+}
+
+.account-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 20px;
+  border: 1px solid var(--line, #ededf0);
+}
+
+.account-form .form-grid .field {
+  margin-top: 0;
+}
+
+.account-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.delete-link {
+  align-self: flex-start;
+  margin-top: 12px;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.delete-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 18px;
+  border-radius: 20px;
+  border: 1px solid rgba(180, 35, 60, 0.3);
+}
+
+.delete-box p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.zone-note {
+  margin: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 14px;
+}
+
+@media (max-width: 760px) {
+  .settings-head {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .settings-head h1 {
+    font-size: 26px;
+  }
+
+  .settings-head .save-state {
+    order: 3;
+    width: 100%;
+  }
+
+  .settings-body {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-nav {
+    position: static;
+  }
+
+  .settings-nav button + button {
+    border-top: 1px solid #ededf0;
+    border-radius: 0;
+  }
+
+  .settings-nav button[aria-current="page"] {
+    background: none;
+    color: var(--ink);
+  }
+
+  .settings-nav button[aria-current="page"] .settings-nav-hint {
+    color: var(--muted);
+  }
+
+  .settings-nav-hint {
+    max-width: 160px;
+  }
+
+  .settings-nav-go {
+    display: block;
+  }
+
+  .settings-page .settings-panel {
+    display: none;
+    padding: 20px;
+    min-height: 0;
+  }
+
+  .settings-page.opened .settings-nav {
+    display: none;
+  }
+
+  .settings-page.opened .settings-panel {
+    display: block;
+  }
+
+  .settings-back {
+    display: inline-flex;
+    margin: -10px 0 4px -2px;
+  }
+
+  .settings-group .account-row {
+    flex-wrap: wrap;
+  }
+
+  .settings-group .account-row > .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

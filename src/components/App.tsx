@@ -38,7 +38,7 @@ import PersonForm from "./PersonForm";
 import LogoMark from "./LogoMark";
 import { HomeSkeleton, PageSkeleton } from "./Loading";
 import PlayerModal from "./PlayerModal";
-import SettingsModal from "./SettingsModal";
+import SettingsPage, { type SettingsGroup } from "./SettingsPage";
 import AvailabilityView, { bookingUrl } from "./AvailabilityView";
 import LessonForm from "./LessonForm";
 import LessonsView from "./LessonsView";
@@ -122,6 +122,7 @@ export default function App() {
   const [editing, setEditing] = useState<Editing>(null);
   const [playing, setPlaying] = useState<Playing>(null);
   const [showSettings, setShowSettings] = useState(false);
+  const [settingsStart, setSettingsStart] = useState<SettingsGroup | undefined>(undefined);
   const [notice, setNotice] = useState("");
   const [openStudent, setOpenStudent] = useState<Dancer | null>(null);
   const [copied, setCopied] = useState(false);
@@ -190,6 +191,7 @@ export default function App() {
     setTab(t);
     writePref("tab", t);
     setOpenStudent(null);
+    setShowSettings(false);
   };
 
   const goHome = () => {
@@ -345,7 +347,11 @@ export default function App() {
               className="round-btn"
               aria-label="Settings"
               title="Settings"
-              onClick={() => setShowSettings(true)}
+              aria-pressed={showSettings}
+              onClick={() => {
+                setSettingsStart(undefined);
+                setShowSettings(true);
+              }}
             >
               <IconAdjustmentsHorizontal size={19} stroke={1.7} />
             </button>
@@ -366,7 +372,7 @@ export default function App() {
         </div>
       </header>
 
-      {section !== "home" && (
+      {section !== "home" && !showSettings && (
         <nav
           className="subnav"
           aria-label={`${SECTIONS[section].label} sections`}
@@ -387,7 +393,7 @@ export default function App() {
         </nav>
       )}
 
-      {section !== "home" && !(current === "students" && openStudent) && (
+      {section !== "home" && !showSettings && !(current === "students" && openStudent) && (
         <div className="page-head">
           <div className="greeting" key={current}>
             <h1>{firstName ? `Hi, ${firstName}` : "Hi there"}</h1>
@@ -461,13 +467,16 @@ export default function App() {
       )}
       {!data && !loadError && (section === "home" ? <HomeSkeleton /> : <PageSkeleton />)}
 
-      {data && current === "home" && (
+      {data && !showSettings && current === "home" && (
         <HomeView
           data={data}
           firstName={firstName}
           onOpen={(s) => chooseTab(SECTIONS[s].tabs[0])}
           onNew={(kind) => setEditing({ kind, item: null })}
-          onCalendar={() => setShowSettings(true)}
+          onCalendar={() => {
+            setSettingsStart("calendar");
+            setShowSettings(true);
+          }}
           onLesson={(item) => setEditing({ kind: "lesson", item })}
           onStudent={(s) => {
             chooseTab("students");
@@ -478,7 +487,7 @@ export default function App() {
         />
       )}
 
-      {data && current === "dances" && (
+      {data && !showSettings && current === "dances" && (
         <DancesView
           dances={dances}
           dancers={dancers}
@@ -492,7 +501,7 @@ export default function App() {
         />
       )}
 
-      {data && current === "dancers" && (
+      {data && !showSettings && current === "dancers" && (
         <PeopleView
           kind="dancer"
           people={dancers}
@@ -502,7 +511,7 @@ export default function App() {
         />
       )}
 
-      {data && current === "choreographers" && (
+      {data && !showSettings && current === "choreographers" && (
         <PeopleView
           kind="choreographer"
           people={choreographers}
@@ -512,7 +521,7 @@ export default function App() {
         />
       )}
 
-      {data && current === "combos" && (
+      {data && !showSettings && current === "combos" && (
         <CombosView
           combos={combos}
           classes={classes}
@@ -523,7 +532,7 @@ export default function App() {
         />
       )}
 
-      {data && current === "classes" && (
+      {data && !showSettings && current === "classes" && (
         <ClassesView
           classes={classes}
           combos={combos}
@@ -534,7 +543,7 @@ export default function App() {
         />
       )}
 
-      {data && current === "lessons" && (
+      {data && !showSettings && current === "lessons" && (
         <LessonsView
           lessons={lessons}
           students={dancers}
@@ -547,7 +556,7 @@ export default function App() {
         />
       )}
 
-      {data && current === "students" && (
+      {data && !showSettings && current === "students" && (
         <StudentsView
           students={students}
           lessons={lessons}
@@ -560,11 +569,15 @@ export default function App() {
         />
       )}
 
-      {data && current === "availability" && (
+      {data && !showSettings && current === "availability" && (
         <AvailabilityView
           settings={lessonSettings}
           demo={data.mode === "demo"}
           onSaved={(next) => setData((d) => d && { ...d, lessonSettings: next })}
+          onTimeZone={() => {
+            setSettingsStart("you");
+            setShowSettings(true);
+          }}
         />
       )}
 
@@ -662,14 +675,15 @@ export default function App() {
       )}
 
       {showSettings && data && (
-        <SettingsModal
-          settings={settings}
-          lessonSettings={lessonSettings}
+        <SettingsPage
+          key={settingsStart ?? "start"}
+          data={data}
+          start={settingsStart}
           onClose={() => setShowSettings(false)}
-          onSaved={(next) => {
-            setData((d) => d && { ...d, settings: next });
-            refresh();
-          }}
+          onSettings={(next) => setData((d) => d && { ...d, settings: next })}
+          onLessonSettings={(next) => setData((d) => d && { ...d, lessonSettings: next })}
+          onName={(name) => setData((d) => d && { ...d, who: { ...d.who, name } })}
+          onAvailability={() => chooseTab("availability")}
         />
       )}
       <Credit />

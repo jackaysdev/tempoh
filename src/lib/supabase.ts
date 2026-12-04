@@ -29,6 +29,8 @@ export async function supabaseServer() {
 export interface SignedInUser {
   id: string;
   email: string | null;
+  /** Sign-in methods on the account, such as ["google"] or ["email"]. */
+  providers: string[];
   sb: SupabaseClient;
 }
 
@@ -39,7 +41,9 @@ export async function currentUser(): Promise<SignedInUser | null> {
   const { data } = await sb.auth.getClaims();
   const claims = data?.claims;
   if (!claims?.sub) return null;
-  return { id: claims.sub, email: (claims.email as string | undefined) ?? null, sb };
+  const meta = (claims.app_metadata ?? {}) as { provider?: string; providers?: string[] };
+  const providers = meta.providers ?? (meta.provider ? [meta.provider] : []);
+  return { id: claims.sub, email: (claims.email as string | undefined) ?? null, providers, sb };
 }
 
 /** Only sends people back to a page on this site after signing in. */

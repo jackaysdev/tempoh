@@ -188,9 +188,18 @@ export function sectionOrder(order: readonly unknown[] | undefined): SectionKey[
   return [...known, ...SECTION_KEYS.filter((k) => !known.includes(k))];
 }
 
+/** The signed-in person. Email and sign-in methods are empty in the demo. */
+export interface Who {
+  name: string | null;
+  workspace: string | null;
+  email: string | null;
+  /** How they can sign in, such as ["google"] or ["email", "google"]. */
+  signIn: string[];
+}
+
 export interface AppData {
   mode: "account" | "demo";
-  who: { name: string | null; workspace: string | null };
+  who: Who;
   settings: Settings;
   dances: Dance[];
   dancers: Dancer[];
