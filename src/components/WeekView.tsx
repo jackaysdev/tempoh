@@ -25,12 +25,22 @@ interface Item {
   time: string;
   title: string;
   due: boolean;
+  lesson?: boolean;
   sort: string;
+}
+
+/** A private lesson to show on the week, with the student's name. */
+export interface WeekLesson {
+  id: string;
+  startsAt: string;
+  lengthMin: number;
+  title: string;
 }
 
 interface Props {
   dances: Dance[];
   showDue: boolean;
+  lessons?: WeekLesson[];
   onConnect: () => void;
 }
 
@@ -57,7 +67,7 @@ function timeRange(start: string, end: string | null) {
   return fromHalf === toHalf ? `${fromTime} - ${to}` : `${from} - ${to}`;
 }
 
-export default function WeekView({ dances, showDue, onConnect }: Props) {
+export default function WeekView({ dances, showDue, lessons = [], onConnect }: Props) {
   // Read the clock once, so the week doesn't shift while the page is open.
   const [now] = useState(() => new Date());
   const [offset, setOffset] = useState(0);
@@ -115,6 +125,12 @@ export default function WeekView({ dances, showDue, onConnect }: Props) {
         }
       }
     }
+    for (const l of lessons) {
+      if (iso(new Date(l.startsAt)) === key) {
+        const end = new Date(Date.parse(l.startsAt) + l.lengthMin * 60000).toISOString();
+        items.push({ key: `lesson-${l.id}`, time: timeRange(l.startsAt, end), title: l.title, due: false, lesson: true, sort: l.startsAt });
+      }
+    }
     if (showDue) {
       for (const d of dances) {
         if (d.dueDate === key) items.push({ key: `due-${d.id}`, time: "Due", title: d.name, due: true, sort: "1" });
@@ -131,7 +147,7 @@ export default function WeekView({ dances, showDue, onConnect }: Props) {
   const pickedItems = itemsFor(pickedDay);
 
   const chip = (item: Item) => (
-    <div key={item.key} className={`week-chip${item.due ? " due" : ""}`}>
+    <div key={item.key} className={`week-chip${item.due ? " due" : ""}${item.lesson ? " lesson" : ""}`}>
       <span className="week-chip-time">
         <span className="week-chip-dot" />
         {item.time}
@@ -156,6 +172,12 @@ export default function WeekView({ dances, showDue, onConnect }: Props) {
             <span>
               <span className="week-key due" />
               tempoh due dates
+            </span>
+          )}
+          {lessons.length > 0 && (
+            <span>
+              <span className="week-key lesson" />
+              Lessons
             </span>
           )}
         </span>
@@ -213,7 +235,7 @@ export default function WeekView({ dances, showDue, onConnect }: Props) {
                 <b>{day.getDate()}</b>
                 <span className="week-dots">
                   {items.slice(0, 3).map((it) => (
-                    <i key={it.key} className={it.due ? "due" : ""} />
+                    <i key={it.key} className={it.due ? "due" : it.lesson ? "lesson" : ""} />
                   ))}
                 </span>
               </button>

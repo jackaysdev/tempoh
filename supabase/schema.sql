@@ -1,4 +1,5 @@
 -- tempoh: run this once in the tempoh Supabase project's SQL editor.
+-- Then run lessons.sql for private lessons.
 -- Every row belongs to the signed-in teacher, and row level security means
 -- each account can only ever see and change its own dances, dancers and combos.
 

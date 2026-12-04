@@ -22,13 +22,16 @@ With an empty `.env.local`, only the demo works.
 - `src/proxy.ts` refreshes the Supabase session on every request and sends signed-out visitors to `/welcome`. `src/lib/supabase.ts` has `currentUser()`; `src/lib/store/supabase.ts` is the data store.
 - Tables, row level security and the new-profile trigger are in `supabase/schema.sql` (run by hand in the Supabase SQL editor). Every row has `user_id`; each account can only reach its own rows. Calendar links are encrypted with AES-256-GCM using `TOKEN_ENCRYPTION_KEY` before they're saved in `profiles`.
 - Setup steps are in `supabase/SETUP.md`. Supabase project ref `leipzgfydpkjnbwigfxx`, in Jackie's personal Supabase organization. Google sign-in uses a Google Cloud project named tempoh.
-- "Try the demo" gives each visitor private sample data in server memory (`src/app/api/demo`).
+- Private lessons (a section turned on in Settings, off by default): private students are dancers with `isStudent`, lessons are in the `lessons` table, and `lesson_settings` holds the teacher's time zone, default Zoom link, weekly hours and booking link (`supabase/lessons.sql`, `supabase/booking-access.sql`). Times are stored as exact moments and shown in the teacher's and the student's time zones (`src/lib/tz.ts`, `src/lib/lessons.ts`). Lesson status colors are in `STATUS_COLORS`.
+- The public booking page is `/book/<slug>` (`/book/demo` is a sample that saves nothing). Its routes in `src/app/api/book/[slug]` use the server-only `SUPABASE_SECRET_KEY` (`src/lib/supabase-admin.ts`) to read one teacher's open times and add requests; they only return the first name, lengths, time zone and open times. Open times come from `src/lib/booking.ts` and skip requested and scheduled lessons, the buffer, and timed calendar events. The database refuses overlapping requested or scheduled lessons.
+- No emails go to students yet: approving a request offers Copy confirmation. Real emails wait on a custom SMTP sender.
+- "Try the demo" gives each visitor private sample data in server memory (`src/app/api/demo`), including sample students and lessons.
 - API routes are in `src/app/api/` (dances, dancers, choreographers, classes, combos, songs, calendar, auth).
 
 ## Rules
 - Changing a table or column means a new SQL file in `supabase/` that Jackie runs in the SQL editor, plus updating `schema.sql` and `src/lib/store/supabase.ts`. Every new table needs row level security and a `user_id` policy.
 - Songs upload from the browser to a private Vercel Blob store (up to 100 MB, 4 MB in the demo); each dance or combo keeps a link to its song. Removing a dance or combo deletes its song.
-- Never log or return secrets; keep them in `.env.local`. Only the Supabase URL and publishable key belong in the browser, never the secret key.
+- Never log or return secrets; keep them in `.env.local`. Only the Supabase URL and publishable key belong in the browser. `SUPABASE_SECRET_KEY` is only for the booking routes, server side, and must also be set in Vercel for the live booking page.
 - Supabase's built-in email sender only reaches Jackie's own team address. Before anyone else signs up, a custom SMTP sender (Resend) is needed; then paste in `supabase/email-templates/`.
 
 ## Look and feel
@@ -45,7 +48,7 @@ Quiet, monochrome, rounded.
 - The old addresses, https://tempohapp.vercel.app and https://choreo-hq.vercel.app, forward to the same path on hellotempoh with a 308 (`src/proxy.ts`). Keep both on the Vercel project. `APP_URL` is the hellotempoh address.
 - tempoh used Notion as its database until November 2026. The old Notion pages were moved to Notion's trash on 2026-11-29 after the data was copied into Supabase.
 - Songs upload to a private Vercel Blob store ("choreo-hq-songs") and play through hour-long presigned links.
-- Copy and UI rules: no em dashes, no emojis, no eyebrow labels above titles, no gradients. Color is only for stages and dance types. Use icons instead of emoji.
+- Copy and UI rules: no em dashes, no emojis, no eyebrow labels above titles, no gradients. Color is only for stages, dance types and lesson statuses. Use icons instead of emoji.
 
 ## Updates and to-dos (Notion)
 Ideas, bugs and changes for tempoh are tracked in Jackie's "app updates" Notion database:

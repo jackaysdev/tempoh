@@ -11,7 +11,11 @@ import {
   type DanceInput,
   type Dancer,
   type DancerInput,
+  type Lesson,
+  type LessonInput,
+  type LessonSettings,
   type Settings,
+  DEFAULT_LESSON_SETTINGS,
 } from "../types";
 import type { Store } from "./types";
 
@@ -33,11 +37,46 @@ interface DanceRow {
   song_name: string | null;
   dropbox_url: string | null;
 }
-interface DancerRow {
+export interface DancerRow {
   id: string;
   name: string;
   birthdate: string | null;
   age: number | null;
+  is_student: boolean;
+  email: string | null;
+  parent_name: string | null;
+  phone: string | null;
+  time_zone: string | null;
+  level: Dancer["level"];
+  wants_to_work_on: string;
+  health_notes: string;
+  student_status: Dancer["studentStatus"];
+}
+export interface LessonRow {
+  id: string;
+  dancer_id: string;
+  starts_at: string;
+  length_min: number;
+  zoom_url: string | null;
+  status: Lesson["status"];
+  notes: string;
+  home_plan: string;
+  video_url: string | null;
+  paid: boolean;
+  payment_method: Lesson["paymentMethod"];
+  source: Lesson["source"];
+  request_note: string;
+}
+interface LessonSettingsRow {
+  time_zone: string;
+  default_zoom_url: string | null;
+  booking_slug: string | null;
+  booking_open: boolean;
+  weekly_hours: LessonSettings["weeklyHours"];
+  lengths: number[];
+  buffer_min: number;
+  book_ahead_days: number;
+  min_notice_hours: number;
 }
 interface ComboRow {
   id: string;
@@ -62,9 +101,17 @@ const DANCE_COLUMNS =
   "id, name, choreographer_id, progress, due_date, notes, costume, song_title, contract, contract_date, payment, amount_paid, payment_method, song_name, dropbox_url";
 const COMBO_COLUMNS = "id, name, date, class_id, song_title, notes, song_name, song_marks";
 
+/** Database rules, in words. */
+function explain(message: string) {
+  if (message.includes("dancers_email_idx")) return "Another student already has that email.";
+  if (message.includes("lessons_no_overlap")) return "That time overlaps another lesson.";
+  if (message.includes("lesson_settings_booking_slug_key")) return "Someone else already uses that booking link. Try another name.";
+  return message;
+}
+
 /** Supabase returns errors instead of throwing, so each call goes through this. */
 function must<T>(result: { data: T | null; error: { message: string } | null }, what: string): T {
-  if (result.error) throw new Error(`Couldn't ${what}: ${result.error.message}`);
+  if (result.error) throw new Error(`Couldn't ${what}: ${explain(result.error.message)}`);
   if (result.data === null) throw new Error(`Couldn't ${what}`);
   return result.data;
 }
@@ -115,14 +162,92 @@ function danceColumns(input: DanceInput) {
   };
 }
 
-const toDancer = (row: DancerRow): Dancer => ({ id: row.id, name: row.name, birthdate: row.birthdate, age: row.age });
+export const DANCER_COLUMNS =
+  "id, name, birthdate, age, is_student, email, parent_name, phone, time_zone, level, wants_to_work_on, health_notes, student_status";
 
-const dancerColumns = (input: DancerInput) => ({
+export const toDancer = (row: DancerRow): Dancer => ({
+  id: row.id,
+  name: row.name,
+  birthdate: row.birthdate,
+  age: row.age,
+  isStudent: row.is_student,
+  email: row.email,
+  parentName: row.parent_name,
+  phone: row.phone,
+  timeZone: row.time_zone,
+  level: row.level,
+  wantsToWorkOn: row.wants_to_work_on ?? "",
+  healthNotes: row.health_notes ?? "",
+  studentStatus: row.student_status ?? "active",
+});
+
+export const dancerColumns = (input: DancerInput) => ({
   name: input.name,
   birthdate: input.birthdate,
   // A set age only counts when there's no birthdate.
   age: input.birthdate ? null : input.age,
+  is_student: input.isStudent,
+  email: input.email,
+  parent_name: input.parentName,
+  phone: input.phone,
+  time_zone: input.timeZone,
+  level: input.level,
+  wants_to_work_on: input.wantsToWorkOn,
+  health_notes: input.healthNotes,
+  student_status: input.studentStatus,
 });
+
+export const LESSON_COLUMNS =
+  "id, dancer_id, starts_at, length_min, zoom_url, status, notes, home_plan, video_url, paid, payment_method, source, request_note";
+
+export const toLesson = (row: LessonRow): Lesson => ({
+  id: row.id,
+  dancerId: row.dancer_id,
+  startsAt: new Date(row.starts_at).toISOString(),
+  lengthMin: row.length_min,
+  zoomUrl: row.zoom_url,
+  status: row.status,
+  notes: row.notes ?? "",
+  homePlan: row.home_plan ?? "",
+  videoUrl: row.video_url,
+  paid: row.paid,
+  paymentMethod: row.payment_method,
+  source: row.source,
+  requestNote: row.request_note ?? "",
+});
+
+/** The end time is saved too, so the database can refuse overlapping lessons. */
+export const lessonColumns = (input: LessonInput) => ({
+  dancer_id: input.dancerId,
+  starts_at: input.startsAt,
+  length_min: input.lengthMin,
+  ends_at: new Date(Date.parse(input.startsAt) + input.lengthMin * 60000).toISOString(),
+  zoom_url: input.zoomUrl,
+  status: input.status,
+  notes: input.notes,
+  home_plan: input.homePlan,
+  video_url: input.videoUrl,
+  paid: input.paid,
+  payment_method: input.paymentMethod,
+});
+
+export const LESSON_SETTINGS_COLUMNS =
+  "time_zone, default_zoom_url, booking_slug, booking_open, weekly_hours, lengths, buffer_min, book_ahead_days, min_notice_hours";
+
+export const toLessonSettings = (row: LessonSettingsRow | null): LessonSettings =>
+  row
+    ? {
+        timeZone: row.time_zone,
+        defaultZoomUrl: row.default_zoom_url,
+        bookingSlug: row.booking_slug,
+        bookingOpen: row.booking_open,
+        weeklyHours: Array.isArray(row.weekly_hours) ? row.weekly_hours : [],
+        lengths: row.lengths ?? [30, 45, 60],
+        bufferMin: row.buffer_min,
+        bookAheadDays: row.book_ahead_days,
+        minNoticeHours: row.min_notice_hours,
+      }
+    : { ...DEFAULT_LESSON_SETTINGS };
 
 const toCombo = (row: ComboRow): Combo => ({
   id: row.id,
@@ -204,13 +329,18 @@ export function createSupabaseStore({ sb, id: userId }: SignedInUser): Store {
       const profile = maybe<{ settings: Partial<Settings> | null }>(await sb.from("profiles").select("settings").maybeSingle(), "load your settings");
       const settings: Settings = { ...DEFAULT_SETTINGS, ...(profile?.settings ?? {}) };
       const none = Promise.resolve({ data: [], error: null });
-      const [dances, links, dancers, choreographers, combos, classes] = await Promise.all([
+      const people = settings.dances || settings.lessons;
+      const [dances, links, dancers, choreographers, combos, classes, lessons, lessonSettings] = await Promise.all([
         settings.dances ? sb.from("dances").select(DANCE_COLUMNS).order("created_at") : none,
         settings.dances ? sb.from("dance_dancers").select("dance_id, dancer_id").order("position") : none,
-        settings.dances ? sb.from("dancers").select("id, name, birthdate, age").order("created_at") : none,
+        people ? sb.from("dancers").select(DANCER_COLUMNS).order("created_at") : none,
         settings.dances ? sb.from("choreographers").select("id, name").order("created_at") : none,
         settings.combos ? sb.from("combos").select(COMBO_COLUMNS).order("created_at") : none,
         settings.combos ? sb.from("classes").select("id, name").order("created_at") : none,
+        settings.lessons ? sb.from("lessons").select(LESSON_COLUMNS).order("starts_at") : none,
+        settings.lessons
+          ? sb.from("lesson_settings").select(LESSON_SETTINGS_COLUMNS).maybeSingle()
+          : Promise.resolve({ data: null, error: null }),
       ]);
       const byDance = new Map<string, string[]>();
       for (const l of must(links, "load the dancers") as LinkRow[]) {
@@ -223,6 +353,8 @@ export function createSupabaseStore({ sb, id: userId }: SignedInUser): Store {
         choreographers: (must(choreographers, "load your choreographers") as NameRow[]).map(toNamed),
         combos: (must(combos, "load your combos") as ComboRow[]).map(toCombo),
         classes: (must(classes, "load your classes") as NameRow[]).map(toNamed),
+        lessons: (must(lessons, "load your lessons") as LessonRow[]).map(toLesson),
+        lessonSettings: toLessonSettings(maybe<LessonSettingsRow>(lessonSettings, "load your lesson settings")),
       };
     },
 
@@ -260,10 +392,38 @@ export function createSupabaseStore({ sb, id: userId }: SignedInUser): Store {
     deleteDance: (id) => removeWithSong("dances", id),
 
     async createDancer(input) {
-      return toDancer(must(await sb.from("dancers").insert(dancerColumns(input)).select("id, name, birthdate, age").single(), "add the dancer"));
+      return toDancer(must(await sb.from("dancers").insert(dancerColumns(input)).select(DANCER_COLUMNS).single(), "add the dancer"));
     },
     async updateDancer(id, input) {
-      return toDancer(must(await sb.from("dancers").update(dancerColumns(input)).eq("id", id).select("id, name, birthdate, age").single(), "save the dancer"));
+      return toDancer(must(await sb.from("dancers").update(dancerColumns(input)).eq("id", id).select(DANCER_COLUMNS).single(), "save the dancer"));
+    },
+
+    async createLesson(input) {
+      return toLesson(must(await sb.from("lessons").insert(lessonColumns(input)).select(LESSON_COLUMNS).single(), "add the lesson"));
+    },
+    async updateLesson(id, input) {
+      return toLesson(must(await sb.from("lessons").update(lessonColumns(input)).eq("id", id).select(LESSON_COLUMNS).single(), "save the lesson"));
+    },
+    deleteLesson: (id) => removeRow("lessons", id),
+
+    async saveLessonSettings(next) {
+      const row = {
+        user_id: userId,
+        time_zone: next.timeZone,
+        default_zoom_url: next.defaultZoomUrl,
+        booking_slug: next.bookingSlug,
+        booking_open: next.bookingOpen,
+        weekly_hours: next.weeklyHours,
+        lengths: next.lengths,
+        buffer_min: next.bufferMin,
+        book_ahead_days: next.bookAheadDays,
+        min_notice_hours: next.minNoticeHours,
+      };
+      const saved = must(
+        await sb.from("lesson_settings").upsert(row).select(LESSON_SETTINGS_COLUMNS).single(),
+        "save your lesson settings",
+      ) as LessonSettingsRow;
+      return toLessonSettings(saved);
     },
     deleteDancer: (id) => removeRow("dancers", id),
 

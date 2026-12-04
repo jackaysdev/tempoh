@@ -12,7 +12,8 @@ Live at https://hellotempoh.vercel.app. There's a step by step guide at [/guide]
 - **Songs.** Drag an MP3 or M4A onto a dance or combo. The player has a large timeline and 5 second skips.
 - **Combos and classes.** Quick class combos with a name, date, class, optional song and notes. Removing one has an undo. Classes are managed on their own tab.
 - **Calendar.** Paste a Google, Apple or Outlook calendar's private iCal link in Settings, and its events show on Home. It's view only.
-- **Settings.** Turn Dances or Combos off if you don't use them. Nothing is deleted.
+- **Private lessons.** One on one Zoom lessons: private students (dancers marked as students), lessons with both time zones, notes, an at-home plan, a recording link and paid or unpaid. Home shows the next lesson with Join Zoom, this week's lessons, and what needs you. Availability sets weekly hours, and a public booking page at `/book/<your-link>` takes requests you approve or decline.
+- **Settings.** Turn Dances, Combos or Lessons on or off. Nothing is deleted.
 
 ## How it works
 
@@ -36,12 +37,13 @@ With no settings filled in, only the demo works. To sign in locally, set up Supa
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The Supabase project. Both are safe in the browser. |
 | `TOKEN_ENCRYPTION_KEY` | Encrypts calendar links |
+| `SUPABASE_SECRET_KEY` | Server only, for the public booking page. Never in the browser. |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob, for song uploads |
 | `APP_URL` | The site's address, for share previews |
 
 ## Set up Supabase
 
-`supabase/SETUP.md` walks through it: make the project, run `supabase/schema.sql`, set the sign-in addresses, turn on email confirmation, and connect Google sign-in. Styled sign-up and reset emails are in `supabase/email-templates/`. Supabase only lets you use them once a custom email sender (SMTP) is connected.
+`supabase/SETUP.md` walks through it: make the project, run `supabase/schema.sql`, `supabase/lessons.sql` and `supabase/booking-access.sql`, set the sign-in addresses, turn on email confirmation, and connect Google sign-in. Styled sign-up and reset emails are in `supabase/email-templates/`. Supabase only lets you use them once a custom email sender (SMTP) is connected.
 
 ## Database
 

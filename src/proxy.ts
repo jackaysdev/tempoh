@@ -16,7 +16,8 @@ const OPEN_PATHS = [
   "/manifest.webmanifest",
   "/email-logo.png",
 ];
-const OPEN_PREFIXES = ["/auth/", "/api/auth/", "/icon", "/apple-icon", "/opengraph-image"];
+// The booking page and its routes are public: they show open times and take requests, nothing else.
+const OPEN_PREFIXES = ["/auth/", "/api/auth/", "/book/", "/api/book/", "/icon", "/apple-icon", "/opengraph-image"];
 
 // Refreshes the Supabase sign-in on every request, then sends signed-out visitors to sign in.
 // Each API route checks the account again for itself.

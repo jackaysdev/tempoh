@@ -4676,3 +4676,1093 @@ button.home-card:hover {
   outline: 2px solid var(--ink);
   outline-offset: -2px;
 }
+
+/* Private lessons */
+
+.field-note {
+  margin: 6px 2px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.form-grid.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.status-choice[aria-pressed="true"] {
+  border-color: var(--ink);
+}
+
+.student-switch {
+  margin-top: 16px;
+}
+
+.status-chip,
+.pay-chip,
+.soft-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pay-chip,
+.soft-chip {
+  background: var(--soft);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.pay-chip.paid {
+  color: var(--ink);
+}
+
+.pay-chip.owed {
+  color: var(--danger);
+  background: #fbeaed;
+}
+
+.copy-link-btn {
+  min-height: 48px;
+  background: var(--tile);
+}
+
+.lesson-stats {
+  margin-bottom: 16px;
+}
+
+.lesson-group {
+  padding: 16px 22px 10px;
+  margin-bottom: 16px;
+}
+
+.lesson-group h2,
+.week-lessons h2,
+.needs-you h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.lesson-empty {
+  margin: 6px 0 10px;
+  font-size: 13px;
+}
+
+.lesson-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding: 4px 0;
+}
+
+.lesson-row-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  border: 0;
+  background: none;
+  padding: 8px 6px;
+  margin-left: -6px;
+  border-radius: 14px;
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.3s var(--ease);
+}
+
+.lesson-row-main:hover {
+  background: var(--soft);
+}
+
+.lesson-when,
+.lesson-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.lesson-when b,
+.lesson-who b {
+  font-size: 14px;
+}
+
+.lesson-when span,
+.lesson-who span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.lesson-focus {
+  font-size: 13px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lesson-student-link {
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+/* Students */
+
+.student-row {
+  width: 100%;
+  border: 0;
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+}
+
+.student-row .row-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.student-row .row-sub {
+  flex: 1;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.student-page {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.student-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 22px;
+}
+
+.student-initials {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.student-title {
+  flex: 1;
+  min-width: 220px;
+}
+
+.student-title h2 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.student-title p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.student-cols {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.student-side {
+  flex: 1 1 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.student-card {
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.student-card h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.student-pay {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+}
+
+.student-pay.owed {
+  color: var(--danger);
+}
+
+.student-card .faint {
+  font-size: 13px;
+}
+
+.student-details {
+  margin: 0;
+}
+
+.student-details div {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.student-details dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.student-details dd {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.student-timeline {
+  flex: 999 1 520px;
+  min-width: 0;
+}
+
+.student-timeline-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.timeline-item {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 14px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.timeline-when {
+  display: flex;
+  flex-direction: column;
+}
+
+.timeline-when b {
+  font-size: 14px;
+}
+
+.timeline-when span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.timeline-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.timeline-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.timeline-chips .text-btn {
+  margin-right: auto;
+  min-height: 32px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.timeline-notes,
+.timeline-home {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  white-space: pre-wrap;
+}
+
+.timeline-home {
+  background: var(--soft);
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+
+.timeline-home b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Availability */
+
+.availability {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.avail-card {
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.avail-card h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.avail-hours {
+  flex: 999 1 540px;
+  min-width: 0;
+  gap: 0;
+}
+
+.avail-hours h2 {
+  margin-bottom: 6px;
+}
+
+.avail-day {
+  display: grid;
+  grid-template-columns: 48px 64px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  min-height: 44px;
+}
+
+.avail-day-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.avail-blocks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.avail-block {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 4px 0 10px;
+  border-radius: 14px;
+  background: var(--soft);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.avail-block input {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.avail-blocks .text-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.avail-side {
+  flex: 1 1 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.avail-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.avail-card .field:first-of-type {
+  margin-top: 0;
+}
+
+.slug-input {
+  display: flex;
+  align-items: center;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--soft);
+  padding: 0 14px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.slug-input input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.avail-card .btn-primary {
+  justify-content: center;
+  gap: 8px;
+}
+
+.avail-save {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.avail-save .error {
+  margin: 0;
+  flex-basis: 100%;
+  text-align: right;
+}
+
+/* Home with lessons */
+
+.lessons-home {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.next-lesson {
+  grid-column: span 2;
+  background: var(--ink);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.next-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #c9c9cf;
+}
+
+.next-chips {
+  display: flex;
+  gap: 6px;
+}
+
+.next-chip {
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: #2a2a30;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+}
+
+.next-lesson h2 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+}
+
+.next-lesson p {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+
+.next-lesson.empty p {
+  color: #c9c9cf;
+}
+
+.next-plan {
+  background: #2a2a30;
+  border-radius: 16px;
+  padding: 10px 14px;
+  max-width: 640px;
+}
+
+.next-plan span {
+  font-size: 12px;
+  font-weight: 600;
+  color: #c9c9cf;
+}
+
+.next-plan p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.next-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.join-zoom,
+.next-secondary {
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 0;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: transform 0.55s var(--spring);
+}
+
+.join-zoom {
+  background: #fff;
+  color: var(--ink);
+}
+
+.next-secondary {
+  background: #2a2a30;
+  color: #fff;
+  font-weight: 600;
+}
+
+.join-zoom:hover,
+.next-secondary:hover {
+  transform: translateY(-1px);
+}
+
+.needs-you {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.needs-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.needs-you .faint {
+  font-size: 12px;
+}
+
+.need-request {
+  background: var(--soft);
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.need-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.need-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.need-sub {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.need-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.need-actions .btn,
+.need-actions .btn-primary {
+  min-height: 44px;
+}
+
+.need-actions .btn {
+  background: var(--tile);
+}
+
+.need-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 2px;
+  border-top: 1px solid var(--line);
+}
+
+.need-row > span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+}
+
+.need-row .btn {
+  min-height: 40px;
+  white-space: nowrap;
+}
+
+.week-lessons {
+  padding: 18px 22px;
+}
+
+.week-lesson {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  padding: 9px 0;
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.week-lesson:hover .week-lesson-who b {
+  text-decoration: underline;
+}
+
+.week-lesson-when,
+.week-lesson-who {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 14px;
+}
+
+.week-lesson-when span,
+.week-lesson-who span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.week-lesson-focus {
+  font-size: 13px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Public booking page */
+
+.book {
+  min-height: 100vh;
+  box-sizing: border-box;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.book-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px;
+}
+
+.book-card {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.book-card h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  line-height: 1.2;
+}
+
+.book-sub {
+  margin: 6px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.book-demo {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.book-center {
+  align-items: center;
+  text-align: center;
+  padding: 32px 22px;
+}
+
+.book-lengths {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 4px;
+  background: var(--soft);
+  border-radius: 999px;
+  padding: 4px;
+}
+
+.book-lengths button,
+.book-days button,
+.book-times button {
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color 0.3s var(--ease),
+    color 0.3s var(--ease);
+}
+
+.book-lengths button {
+  height: 42px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.book-lengths button[aria-pressed="true"],
+.book-days button[aria-pressed="true"],
+.book-times button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.book-row-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.book-row-head label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.book-row-head select {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  min-height: 32px;
+}
+
+.book-days {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+
+.book-days button {
+  flex: 0 0 62px;
+  height: 70px;
+  border-radius: 16px;
+  background: var(--soft);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.book-days button b {
+  font-size: 18px;
+}
+
+.book-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.book-times {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+.book-times button {
+  height: 46px;
+  border-radius: 14px;
+  background: var(--soft);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.book-bar {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  position: sticky;
+  bottom: 12px;
+  box-shadow: var(--lift);
+}
+
+.book-bar > div {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 15px;
+}
+
+.book-bar .faint {
+  font-size: 12px;
+}
+
+.book-bar .btn-primary {
+  min-height: 48px;
+  padding: 0 22px;
+}
+
+.book-summary {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--soft);
+  font-size: 14px;
+  text-align: left;
+  align-self: stretch;
+}
+
+.book-summary .faint {
+  font-size: 12px;
+}
+
+.book-card .field {
+  margin-top: 0;
+}
+
+.book-card .input {
+  font-size: 16px;
+}
+
+.book-send {
+  min-height: 50px;
+  justify-content: center;
+}
+
+.book-fine {
+  margin: 0;
+  font-size: 12px;
+  text-align: center;
+}
+
+.book-check {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.book-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.book-error {
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .lessons-home {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .next-lesson {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 720px) {
+  .lesson-row {
+    flex-wrap: wrap;
+    padding: 6px 0;
+  }
+
+  .lesson-row-main {
+    flex-basis: 100%;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .lesson-focus {
+    grid-column: 1 / -1;
+  }
+
+  .lesson-student-link {
+    margin-right: auto;
+  }
+
+  .week-lesson {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .week-lesson-who {
+    grid-column: 1;
+  }
+
+  .week-lesson-focus {
+    display: none;
+  }
+
+  .form-grid.three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .timeline-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .student-row {
+    flex-wrap: wrap;
+  }
+
+  .student-row .row-title {
+    flex-basis: 100%;
+  }
+
+  .avail-day {
+    grid-template-columns: 44px 60px minmax(0, 1fr);
+    gap: 8px;
+  }
+}
+
+/* Lessons on the This week calendar: white with an outline, so they read apart from calendar events and due dates. */
+.week-chip.lesson {
+  background: var(--tile);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.week-chip.lesson .week-chip-dot,
+.week-key.lesson {
+  background: var(--tile);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.week-dots i.lesson {
+  background: var(--tile);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.avail-card .form-grid {
+  gap: 12px;
+}
+
+.avail-card .form-grid .field {
+  margin-top: 0;
+}

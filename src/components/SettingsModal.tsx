@@ -3,33 +3,32 @@
 import { IconArrowRight, IconCalendar } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/client";
-import type { Settings } from "@/lib/types";
+import type { LessonSettings, Settings } from "@/lib/types";
 import { Spinner } from "./Loading";
 import Modal from "./Modal";
+import Switch from "./Switch";
 
 interface Props {
   settings: Settings;
+  lessonSettings: LessonSettings;
   onClose: () => void;
   onSaved: (settings: Settings) => void;
 }
 
-const SECTIONS: { key: "dances" | "combos"; name: string; desc: string }[] = [
+type SectionKey = "dances" | "combos" | "lessons";
+
+const SECTIONS: { key: SectionKey; name: string; desc: string }[] = [
   { key: "dances", name: "Dances", desc: "Competition dances, dancers, choreographers and solo payments" },
   { key: "combos", name: "Combos", desc: "Quick class combos with a date, song and notes, grouped by class" },
+  { key: "lessons", name: "Lessons", desc: "Private Zoom lessons, students, availability and a booking page" },
 ];
 
 type Calendar = { status: "loading" } | { status: "off" } | { status: "on"; name: string };
 
-function Switch({ on, label, onFlip }: { on: boolean; label: string; onFlip: () => void }) {
-  return (
-    <button type="button" role="switch" className="switch" aria-checked={on} aria-label={label} onClick={onFlip}>
-      <span />
-    </button>
-  );
-}
 
-export default function SettingsModal({ settings, onClose, onSaved }: Props) {
+export default function SettingsModal({ settings, lessonSettings, onClose, onSaved }: Props) {
   const [draft, setDraft] = useState(settings);
+  const [zoom, setZoom] = useState(lessonSettings.defaultZoomUrl ?? "");
   const [warn, setWarn] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -45,9 +44,9 @@ export default function SettingsModal({ settings, onClose, onSaved }: Props) {
       .catch(() => setCalendar({ status: "off" }));
   }, []);
 
-  const flip = (key: "dances" | "combos") => {
+  const flip = (key: SectionKey) => {
     const next = { ...draft, [key]: !draft[key] };
-    if (!next.dances && !next.combos) return setWarn(true);
+    if (!next.dances && !next.combos && !next.lessons) return setWarn(true);
     setWarn(false);
     setDraft(next);
   };
@@ -84,6 +83,10 @@ export default function SettingsModal({ settings, onClose, onSaved }: Props) {
     setSaving(true);
     setError("");
     try {
+      // The default Zoom link lives with the lesson settings.
+      if (draft.lessons && zoom.trim() !== (lessonSettings.defaultZoomUrl ?? "")) {
+        await api.patch("/api/lesson-settings", { ...lessonSettings, defaultZoomUrl: zoom.trim() || null });
+      }
       onSaved(await api.patch<Settings>("/api/settings", draft));
       onClose();
     } catch (e) {
@@ -130,6 +133,24 @@ export default function SettingsModal({ settings, onClose, onSaved }: Props) {
       <p className={warn ? "error" : "demo-note"} style={{ padding: "8px 4px 0", margin: 0 }}>
         {warn ? "Keep at least one section on." : "Turning a section off hides it. Nothing is deleted."}
       </p>
+
+      {draft.lessons && (
+        <>
+          <h3 className="settings-label">Lessons</h3>
+          <div className="field" style={{ marginTop: 0 }}>
+            <label className="label" htmlFor="settings-zoom">Default Zoom link</label>
+            <input
+              id="settings-zoom"
+              className="input"
+              type="url"
+              inputMode="url"
+              value={zoom}
+              onChange={(e) => setZoom(e.target.value)}
+            />
+            <p className="field-note">Fills in on new lessons and booking requests. Each lesson can change it.</p>
+          </div>
+        </>
+      )}
 
       <h3 className="settings-label">Calendar</h3>
       {calendar.status === "loading" && (

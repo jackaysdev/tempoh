@@ -36,12 +36,29 @@ export interface Dance {
 
 export type DanceInput = Omit<Dance, "id" | "songName">;
 
+export const LEVELS = ["Beginner", "Intermediate", "Advanced", "Pre-professional"] as const;
+export type Level = (typeof LEVELS)[number];
+
+export const STUDENT_STATUS = ["active", "paused", "past"] as const;
+export type StudentStatus = (typeof STUDENT_STATUS)[number];
+
 export interface Dancer {
   id: string;
   name: string;
   birthdate: string | null;
   /** Set by hand when the birthdate isn't known. Ignored when there is a birthdate. */
   age: number | null;
+  /** A private lesson student. The fields below only matter for students. */
+  isStudent: boolean;
+  email: string | null;
+  parentName: string | null;
+  phone: string | null;
+  /** An IANA time zone, such as America/Los_Angeles. */
+  timeZone: string | null;
+  level: Level | null;
+  wantsToWorkOn: string;
+  healthNotes: string;
+  studentStatus: StudentStatus;
 }
 
 export type DancerInput = Omit<Dancer, "id">;
@@ -75,15 +92,82 @@ export interface ClassItem {
 
 export type ClassInput = Omit<ClassItem, "id">;
 
+export const LESSON_STATUS = ["requested", "scheduled", "done", "cancelled", "no_show"] as const;
+export type LessonStatus = (typeof LESSON_STATUS)[number];
+
+export const LESSON_LENGTHS = [30, 45, 60] as const;
+
+/** Private lessons are paid by these; solos also take checks. */
+export const LESSON_PAYMENT = ["Venmo", "Zelle", "Cash", "Card"] as const;
+export type LessonPayment = (typeof LESSON_PAYMENT)[number];
+
+/** A one on one Zoom lesson with a private student. */
+export interface Lesson {
+  id: string;
+  dancerId: string;
+  /** ISO time with offset. */
+  startsAt: string;
+  lengthMin: number;
+  zoomUrl: string | null;
+  status: LessonStatus;
+  /** What we worked on. */
+  notes: string;
+  /** The stretch plan for home. */
+  homePlan: string;
+  videoUrl: string | null;
+  paid: boolean;
+  paymentMethod: LessonPayment | null;
+  /** Booked from the public page, or added by hand. */
+  source: "manual" | "booking";
+  /** What the student wrote when they asked for the lesson. */
+  requestNote: string;
+}
+
+export type LessonInput = Omit<Lesson, "id" | "source" | "requestNote">;
+
+/** One block of open hours, in the teacher's time zone. Day 0 is Sunday. */
+export interface OpenHours {
+  day: number;
+  start: string;
+  end: string;
+}
+
+export interface LessonSettings {
+  timeZone: string;
+  defaultZoomUrl: string | null;
+  /** The public page is /book/<bookingSlug>. */
+  bookingSlug: string | null;
+  bookingOpen: boolean;
+  weeklyHours: OpenHours[];
+  lengths: number[];
+  bufferMin: number;
+  bookAheadDays: number;
+  minNoticeHours: number;
+}
+
+export const DEFAULT_LESSON_SETTINGS: LessonSettings = {
+  timeZone: "America/New_York",
+  defaultZoomUrl: null,
+  bookingSlug: null,
+  bookingOpen: false,
+  weeklyHours: [],
+  lengths: [30, 45, 60],
+  bufferMin: 15,
+  bookAheadDays: 28,
+  minNoticeHours: 24,
+};
+
 /** Which sections someone uses. At least one stays on. */
 export interface Settings {
   dances: boolean;
   combos: boolean;
+  /** Private lessons, off until turned on in Settings. */
+  lessons: boolean;
   /** Show tempoh due dates next to calendar events on Home. */
   calendarDue: boolean;
 }
 
-export const DEFAULT_SETTINGS: Settings = { dances: true, combos: true, calendarDue: true };
+export const DEFAULT_SETTINGS: Settings = { dances: true, combos: true, lessons: false, calendarDue: true };
 
 export interface AppData {
   mode: "account" | "demo";
@@ -94,4 +178,6 @@ export interface AppData {
   choreographers: Choreographer[];
   combos: Combo[];
   classes: ClassItem[];
+  lessons: Lesson[];
+  lessonSettings: LessonSettings;
 }

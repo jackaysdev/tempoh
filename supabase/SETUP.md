@@ -10,6 +10,7 @@ One-time setup for tempoh's own sign-in and database (replacing Notion). Do thes
 ## 2. Add the tables
 1. In the project, open **SQL Editor**, then **New query**.
 2. Paste in everything from `supabase/schema.sql` and press **Run**. It should say "Success. No rows returned".
+   Then do the same with `supabase/lessons.sql` and `supabase/booking-access.sql`, for private lessons and the booking page.
 3. **Table Editor** should now show choreographers, classes, combos, dance_dancers, dancers, dances and profiles, each marked as protected by row level security.
 
 ## 3. Sign-in addresses

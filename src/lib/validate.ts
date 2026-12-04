@@ -9,7 +9,16 @@ import {
   type Settings,
   type DanceInput,
   type DancerInput,
+  LESSON_LENGTHS,
+  LESSON_PAYMENT,
+  LESSON_STATUS,
+  LEVELS,
+  STUDENT_STATUS,
+  type LessonInput,
+  type LessonSettings,
+  type OpenHours,
 } from "./types";
+import { isTimeZone } from "./tz";
 import { sanitize } from "./richtext";
 
 type Body = Record<string, unknown>;
@@ -69,14 +78,107 @@ function dropboxUrl(value: unknown): string | null {
   return url.toString().slice(0, 2000);
 }
 
+const textOrNull = (v: unknown, max = 200) => str(v).slice(0, max) || null;
+const longText = (v: unknown, max = 4000) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+
+export function emailOrNull(v: unknown): string | null {
+  const email = str(v).toLowerCase().slice(0, 320);
+  if (!email) return null;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("That email doesn't look right");
+  return email;
+}
+
+/** A web link, or null when empty. Adds https:// when it's left off. */
+export function linkOrNull(v: unknown, what = "link"): string | null {
+  const raw = str(v);
+  if (!raw) return null;
+  try {
+    const url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+    if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error();
+    return url.toString().slice(0, 2000);
+  } catch {
+    throw new Error(`That ${what} doesn't look right`);
+  }
+}
+
 export function parseDancer(body: Body): DancerInput {
   const birthdate = dateOrNull(body.birthdate);
   const age = moneyOrNull(body.age);
+  const zone = str(body.timeZone);
   // A birthdate wins; otherwise keep a whole-number age between 1 and 99.
   return {
     name: requireName(body),
     birthdate,
     age: birthdate || age === null ? null : Math.min(99, Math.max(1, Math.round(age))),
+    isStudent: body.isStudent === true,
+    email: emailOrNull(body.email),
+    parentName: textOrNull(body.parentName),
+    phone: textOrNull(body.phone, 40),
+    timeZone: zone && isTimeZone(zone) ? zone : null,
+    level: oneOf(body.level, LEVELS),
+    wantsToWorkOn: longText(body.wantsToWorkOn, 2000),
+    healthNotes: longText(body.healthNotes, 2000),
+    studentStatus: oneOf(body.studentStatus, STUDENT_STATUS) ?? "active",
+  };
+}
+
+export function parseLesson(body: Body): LessonInput {
+  const dancerId = str(body.dancerId);
+  if (!dancerId) throw new Error("Pick a student");
+  const start = new Date(str(body.startsAt));
+  if (Number.isNaN(start.getTime())) throw new Error("Pick a date and time");
+  const lengthMin = (LESSON_LENGTHS as readonly number[]).includes(Number(body.lengthMin)) ? Number(body.lengthMin) : 45;
+  return {
+    dancerId,
+    startsAt: start.toISOString(),
+    lengthMin,
+    zoomUrl: linkOrNull(body.zoomUrl, "Zoom link"),
+    status: oneOf(body.status, LESSON_STATUS) ?? "scheduled",
+    notes: longText(body.notes),
+    homePlan: longText(body.homePlan),
+    videoUrl: linkOrNull(body.videoUrl, "recording link"),
+    paid: body.paid === true,
+    paymentMethod: oneOf(body.paymentMethod, LESSON_PAYMENT),
+  };
+}
+
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+export function parseLessonSettings(body: Body): LessonSettings {
+  const zone = str(body.timeZone);
+  if (!isTimeZone(zone)) throw new Error("Pick your time zone");
+  const slug = str(body.bookingSlug).toLowerCase();
+  if (slug && !/^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(slug)) {
+    throw new Error("Your link can use 3 to 40 lowercase letters, numbers and dashes");
+  }
+  const hours: OpenHours[] = (Array.isArray(body.weeklyHours) ? body.weeklyHours : [])
+    .filter((h): h is OpenHours => {
+      const o = h as OpenHours;
+      return Number.isInteger(o?.day) && o.day >= 0 && o.day <= 6 && TIME.test(o.start) && TIME.test(o.end) && o.start < o.end;
+    })
+    .map((h) => ({ day: h.day, start: h.start, end: h.end }))
+    .sort((a, b) => a.day - b.day || a.start.localeCompare(b.start))
+    .slice(0, 50);
+  const lengths = (Array.isArray(body.lengths) ? body.lengths : [])
+    .map(Number)
+    .filter((n) => (LESSON_LENGTHS as readonly number[]).includes(n));
+  if (lengths.length === 0) throw new Error("Offer at least one lesson length");
+  const int = (v: unknown, min: number, max: number, fallback: number) => {
+    const n = Math.round(Number(v));
+    return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+  };
+  const open = body.bookingOpen === true;
+  if (open && !slug) throw new Error("Pick a name for your booking link first");
+  return {
+    timeZone: zone,
+    defaultZoomUrl: linkOrNull(body.defaultZoomUrl, "Zoom link"),
+    bookingSlug: slug || null,
+    bookingOpen: open,
+    weeklyHours: hours,
+    lengths: [...new Set(lengths)].sort((a, b) => a - b),
+    bufferMin: int(body.bufferMin, 0, 120, 15),
+    bookAheadDays: int(body.bookAheadDays, 1, 120, 28),
+    minNoticeHours: int(body.minNoticeHours, 0, 168, 24),
   };
 }
 
@@ -109,7 +211,12 @@ export function parseClass(body: Body): ClassInput {
 }
 
 export function parseSettings(body: Body): Settings {
-  const settings = { dances: body.dances !== false, combos: body.combos !== false, calendarDue: body.calendarDue !== false };
-  if (!settings.dances && !settings.combos) throw new Error("Keep at least one section on");
+  const settings = {
+    dances: body.dances !== false,
+    combos: body.combos !== false,
+    lessons: body.lessons === true,
+    calendarDue: body.calendarDue !== false,
+  };
+  if (!settings.dances && !settings.combos && !settings.lessons) throw new Error("Keep at least one section on");
   return settings;
 }

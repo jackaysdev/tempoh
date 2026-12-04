@@ -2,6 +2,7 @@
 
 import {
   IconAdjustmentsHorizontal,
+  IconCopy,
   IconLayoutGrid,
   IconList,
   IconLogout,
@@ -13,6 +14,7 @@ import { api, uploadSong as sendSong } from "@/lib/client";
 import { danceType, formatDate } from "@/lib/derive";
 import { readPref, writePref } from "@/lib/prefs";
 import { usePill } from "@/lib/usePill";
+import { DEFAULT_SETTINGS } from "@/lib/types";
 import type {
   AppData,
   Choreographer,
@@ -20,6 +22,7 @@ import type {
   Combo,
   Dance,
   Dancer,
+  Lesson,
   Progress,
   Settings,
 } from "@/lib/types";
@@ -36,22 +39,33 @@ import LogoMark from "./LogoMark";
 import { HomeSkeleton, PageSkeleton } from "./Loading";
 import PlayerModal from "./PlayerModal";
 import SettingsModal from "./SettingsModal";
+import AvailabilityView, { bookingUrl } from "./AvailabilityView";
+import LessonForm from "./LessonForm";
+import LessonsView from "./LessonsView";
+import StudentsView from "./StudentsView";
+import { DEFAULT_LESSON_SETTINGS } from "@/lib/types";
 
-type Section = "home" | "dances" | "combos";
+type Section = "home" | "dances" | "combos" | "lessons";
 type Tab =
-  "home" | "dances" | "dancers" | "choreographers" | "combos" | "classes";
+  | "home"
+  | "dances"
+  | "dancers"
+  | "choreographers"
+  | "combos"
+  | "classes"
+  | "lessons"
+  | "students"
+  | "availability";
+const ALL_TABS: Tab[] = ["home", "dances", "dancers", "choreographers", "combos", "classes", "lessons", "students", "availability"];
 
 const SECTIONS: Record<Section, { label: string; tabs: Tab[] }> = {
   home: { label: "Home", tabs: ["home"] },
   dances: { label: "Dances", tabs: ["dances", "dancers", "choreographers"] },
   combos: { label: "Combos", tabs: ["combos", "classes"] },
+  lessons: { label: "Lessons", tabs: ["lessons", "students", "availability"] },
 };
 const sectionOf = (tab: Tab): Section =>
-  tab === "home"
-    ? "home"
-    : SECTIONS.dances.tabs.includes(tab)
-      ? "dances"
-      : "combos";
+  (Object.keys(SECTIONS) as Section[]).find((s) => SECTIONS[s].tabs.includes(tab)) ?? "home";
 
 // The first tab of each section is its overview.
 const TAB_LABEL: Record<Tab, string> = {
@@ -61,6 +75,9 @@ const TAB_LABEL: Record<Tab, string> = {
   choreographers: "Choreographers",
   combos: "Overview",
   classes: "Classes",
+  lessons: "Overview",
+  students: "Students",
+  availability: "Availability",
 };
 
 const NEW_LABEL: Partial<Record<Tab, string>> = {
@@ -68,6 +85,8 @@ const NEW_LABEL: Partial<Record<Tab, string>> = {
   dancers: "New dancer",
   choreographers: "New choreographer",
   combos: "New combo",
+  lessons: "New lesson",
+  students: "New student",
 };
 
 const INTRO: Record<Tab, string> = {
@@ -77,6 +96,9 @@ const INTRO: Record<Tab, string> = {
   choreographers: "Who is choreographing what",
   combos: "Quick combos for your classes, newest first",
   classes: "The classes you teach. Combos are grouped by these",
+  lessons: "Your private lessons. Times are yours, with each student's below",
+  students: "Your private students, with their lessons and payments",
+  availability: "When students can request a lesson on your booking page",
 };
 
 type Editing =
@@ -84,6 +106,8 @@ type Editing =
   | { kind: "dancer"; item: Dancer | null }
   | { kind: "choreographer"; item: Choreographer | null }
   | { kind: "combo"; item: Combo | null }
+  | { kind: "lesson"; item: Lesson | null; studentId?: string | null }
+  | { kind: "student"; item: Dancer | null }
   | null;
 
 type Playing =
@@ -99,6 +123,8 @@ export default function App() {
   const [playing, setPlaying] = useState<Playing>(null);
   const [showSettings, setShowSettings] = useState(false);
   const [notice, setNotice] = useState("");
+  const [openStudent, setOpenStudent] = useState<Dancer | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const refresh = useCallback(
     () =>
@@ -119,8 +145,7 @@ export default function App() {
       // Links from the guide say where to land, like /?go=classes or /?go=settings.
       const go = new URLSearchParams(window.location.search).get("go");
       if (go) {
-        const tabs: Tab[] = ["home", "dances", "dancers", "choreographers", "combos", "classes"];
-        if ((tabs as string[]).includes(go)) setTab(go as Tab);
+        if ((ALL_TABS as string[]).includes(go)) setTab(go as Tab);
         if (go === "settings") setShowSettings(true);
         if (go === "new-dance") {
           setTab("dances");
@@ -146,17 +171,13 @@ export default function App() {
     };
   }, []);
 
-  const settings: Settings = data?.settings ?? {
-    dances: true,
-    combos: true,
-    calendarDue: true,
-  };
+  const settings: Settings = data?.settings ?? DEFAULT_SETTINGS;
   const sections = (Object.keys(SECTIONS) as Section[]).filter(
     (s) => s === "home" || settings[s],
   );
   // A tab in a section that's turned off falls back to the first section still on.
   const current: Tab =
-    sectionOf(tab) === "home" || settings[sectionOf(tab) as "dances" | "combos"]
+    sectionOf(tab) === "home" || settings[sectionOf(tab) as "dances" | "combos" | "lessons"]
       ? tab
       : "home";
   const section = sectionOf(current);
@@ -169,6 +190,7 @@ export default function App() {
   const chooseTab = (t: Tab) => {
     setTab(t);
     writePref("tab", t);
+    setOpenStudent(null);
   };
 
   const goHome = () => {
@@ -228,6 +250,24 @@ export default function App() {
     if (current === "choreographers")
       setEditing({ kind: "choreographer", item: null });
     if (current === "combos") setEditing({ kind: "combo", item: null });
+    if (current === "lessons") setEditing({ kind: "lesson", item: null });
+    if (current === "students") setEditing({ kind: "student", item: null });
+  };
+
+  const copyBookingLink = async () => {
+    const slug = data?.lessonSettings.bookingSlug;
+    if (!slug) {
+      setNotice("Pick a name for your booking link in Availability first.");
+      chooseTab("availability");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(bookingUrl(slug));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setNotice(`Your booking link is ${bookingUrl(slug)}`);
+    }
   };
 
   const addClass = async (name: string) => {
@@ -248,6 +288,9 @@ export default function App() {
   const choreographers = data?.choreographers ?? [];
   const combos = data?.combos ?? [];
   const classes = data?.classes ?? [];
+  const lessons = data?.lessons ?? [];
+  const lessonSettings = data?.lessonSettings ?? DEFAULT_LESSON_SETTINGS;
+  const students = dancers.filter((d) => d.isStudent);
   const nameOf = (id: string) => dancers.find((d) => d.id === id)?.name;
   const firstName = data?.who.name?.trim().split(/\s+/)[0] ?? "";
   const counts: Record<Tab, number> = {
@@ -257,6 +300,9 @@ export default function App() {
     choreographers: choreographers.length,
     combos: combos.length,
     classes: classes.length,
+    lessons: lessons.length,
+    students: students.length,
+    availability: 0,
   };
   // New combos start in the class being viewed.
   const savedClass = readPref<string>("comboClass", null, "all");
@@ -336,13 +382,13 @@ export default function App() {
               onClick={() => chooseTab(t)}
             >
               {TAB_LABEL[t]}
-              {data && <span className="sub-count">{counts[t]}</span>}
+              {data && t !== "availability" && <span className="sub-count">{counts[t]}</span>}
             </button>
           ))}
         </nav>
       )}
 
-      {section !== "home" && (
+      {section !== "home" && !(current === "students" && openStudent) && (
         <div className="page-head">
           <div className="greeting" key={current}>
             <h1>{firstName ? `Hi, ${firstName}` : "Hi there"}</h1>
@@ -385,6 +431,12 @@ export default function App() {
                 </button>
               </div>
             )}
+            {current === "lessons" && (
+              <button className="btn copy-link-btn" onClick={copyBookingLink} disabled={!data}>
+                <IconCopy size={15} />
+                {copied ? "Link copied" : "Copy booking link"}
+              </button>
+            )}
             {newLabel && (
               <button
                 className="btn-primary new-btn"
@@ -417,6 +469,13 @@ export default function App() {
           onOpen={(s) => chooseTab(SECTIONS[s].tabs[0])}
           onNew={(kind) => setEditing({ kind, item: null })}
           onCalendar={() => setShowSettings(true)}
+          onLesson={(item) => setEditing({ kind: "lesson", item })}
+          onStudent={(s) => {
+            chooseTab("students");
+            setOpenStudent(s);
+          }}
+          onRefresh={refresh}
+          onNotice={setNotice}
         />
       )}
 
@@ -476,6 +535,61 @@ export default function App() {
         />
       )}
 
+      {data && current === "lessons" && (
+        <LessonsView
+          lessons={lessons}
+          students={dancers}
+          settings={lessonSettings}
+          onOpen={(item) => setEditing({ kind: "lesson", item })}
+          onStudent={(s) => {
+            chooseTab("students");
+            setOpenStudent(s);
+          }}
+        />
+      )}
+
+      {data && current === "students" && (
+        <StudentsView
+          students={students}
+          lessons={lessons}
+          settings={lessonSettings}
+          open={openStudent}
+          onOpen={setOpenStudent}
+          onEdit={(item) => setEditing({ kind: "student", item })}
+          onLesson={(item) => setEditing({ kind: "lesson", item })}
+          onNewLesson={(s) => setEditing({ kind: "lesson", item: null, studentId: s.id })}
+        />
+      )}
+
+      {data && current === "availability" && (
+        <AvailabilityView
+          settings={lessonSettings}
+          demo={data.mode === "demo"}
+          onSaved={(next) => setData((d) => d && { ...d, lessonSettings: next })}
+        />
+      )}
+
+      {editing?.kind === "lesson" && (
+        <LessonForm
+          lesson={editing.item}
+          students={dancers.filter((d) => d.isStudent || d.id === editing.item?.dancerId)}
+          settings={lessonSettings}
+          studentId={editing.studentId}
+          onClose={() => setEditing(null)}
+          onSaved={refresh}
+        />
+      )}
+      {editing?.kind === "student" && (
+        <PersonForm
+          kind="dancer"
+          person={editing.item}
+          asStudent
+          lessons
+          onClose={() => setEditing(null)}
+          onSaved={refresh}
+        />
+      )}
+
       {editing?.kind === "dance" && (
         <DanceForm
           mode={data?.mode ?? "demo"}
@@ -490,6 +604,7 @@ export default function App() {
         <PersonForm
           kind={editing.kind}
           person={editing.item}
+          lessons={settings.lessons}
           onClose={() => setEditing(null)}
           onSaved={refresh}
         />
@@ -550,6 +665,7 @@ export default function App() {
       {showSettings && data && (
         <SettingsModal
           settings={settings}
+          lessonSettings={lessonSettings}
           onClose={() => setShowSettings(false)}
           onSaved={(next) => {
             setData((d) => d && { ...d, settings: next });

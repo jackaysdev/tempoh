@@ -5,6 +5,9 @@ import type {
   ClassInput,
   ClassItem,
   Combo,
+  Lesson,
+  LessonInput,
+  LessonSettings,
   ComboInput,
   Settings,
   Dance,
@@ -27,6 +30,11 @@ export interface Store {
   createCombo(input: ComboInput): Promise<Combo>;
   updateCombo(id: string, input: ComboInput): Promise<Combo>;
   deleteCombo(id: string): Promise<void>;
+
+  createLesson(input: LessonInput): Promise<Lesson>;
+  updateLesson(id: string, input: LessonInput): Promise<Lesson>;
+  deleteLesson(id: string): Promise<void>;
+  saveLessonSettings(settings: LessonSettings): Promise<LessonSettings>;
 
   createClass(input: ClassInput): Promise<ClassItem>;
   updateClass(id: string, input: ClassInput): Promise<ClassItem>;
