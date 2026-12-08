@@ -1,9 +1,9 @@
 "use client";
 
 import { IconCopy, IconPlus, IconX } from "@tabler/icons-react";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { api } from "@/lib/client";
-import { zoneName } from "@/lib/tz";
+import { sameClock, zoneName } from "@/lib/tz";
 import { DEFAULT_BOOKING_DESCRIPTION, bookingTitle } from "@/lib/lessons";
 import { CONFIRM_LABEL, CONFIRM_WITHIN, LESSON_LENGTHS, MAX_LENGTHS, MAX_LESSON, MIN_LESSON, isLessonLength, type LessonSettings, type OpenHours } from "@/lib/types";
 import { Spinner } from "./Loading";
@@ -29,6 +29,11 @@ const NOTICE = [2, 12, 24, 48];
 export const bookingUrl = (slug: string) =>
   `${typeof window === "undefined" ? "https://hellotempoh.vercel.app" : window.location.origin}/book/${slug}`;
 
+// The device's own time zone; null on the server so the first render matches.
+const noSubscribe = () => () => {};
+const deviceZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+const noZone = () => null;
+
 export default function AvailabilityView({ settings, demo, name, onSaved, onTimeZone }: Props) {
   const [draft, setDraft] = useState<LessonSettings>(settings);
   const [saving, setSaving] = useState(false);
@@ -42,6 +47,8 @@ export default function AvailabilityView({ settings, demo, name, onSaved, onTime
     setSaved(false);
   };
   const changed = JSON.stringify(draft) !== JSON.stringify(settings);
+  const device = useSyncExternalStore(noSubscribe, deviceZone, noZone);
+  const zoneOff = !!device && device !== draft.timeZone && !sameClock(device, draft.timeZone);
 
   const hoursFor = (day: number) => draft.weeklyHours.filter((h) => h.day === day);
   const setHours = (next: OpenHours[]) => set("weeklyHours", [...next].sort((a, b) => a.day - b.day || a.start.localeCompare(b.start)));
@@ -129,6 +136,18 @@ export default function AvailabilityView({ settings, demo, name, onSaved, onTime
     <div className="availability">
       <section className="tile avail-card avail-hours" aria-label="Weekly open hours">
         <h2>Weekly open hours</h2>
+        <p className="avail-zone">In {zoneName(draft.timeZone)} time.</p>
+        {zoneOff && device && (
+          <div className="avail-zone-warn" role="note">
+            <p>
+              Your hours count as {zoneName(draft.timeZone)} time, but this device is on {zoneName(device)} time. If you teach from{" "}
+              {zoneName(device)} time, change your time zone so your hours mean what you typed.
+            </p>
+            <button type="button" className="text-link" onClick={onTimeZone}>
+              Change your time zone
+            </button>
+          </div>
+        )}
         {DAYS.map((day) => {
           const blocks = hoursFor(day);
           return (

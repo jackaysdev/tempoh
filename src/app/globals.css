@@ -6673,3 +6673,26 @@ button.home-card:hover {
 .nowrap {
   white-space: nowrap;
 }
+
+.avail-zone {
+  margin: -6px 0 4px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.avail-zone-warn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-bottom: 6px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--panel, #f6f6f7);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.avail-zone-warn p {
+  margin: 0;
+}
